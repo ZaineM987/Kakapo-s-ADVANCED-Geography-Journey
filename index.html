@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kākāpō's Advanced Geography Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Macron-Verified Typography: Lora (native 700 bold) for explorer headings, Inter for crisp UI & body text -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ecf7f2; /* Soft Pounamu Fern-Mist Botanical & Cartographic Atlas base */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            overscroll-behavior-y: none;
+            touch-action: pan-y !important;
+        }
+
+        /* Lock serif headings to Lora's native bold weight so macrons never shift or trigger faux-bold */
+        h1, h2, h3, .serif-heading {
+            font-family: 'Lora', serif;
+            font-weight: 700 !important;
+            font-synthesis: none;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+
+        /* Pounamu Fern-Mist Botanical & Cartographic Atlas Grid (22px coordinate dots + 88px atlas gridlines) */
+        .pounamu-grid {
+            background-color: #ecf7f2;
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(16, 185, 129, 0.14) 0%, transparent 46%),
+                radial-gradient(circle at 82% 78%, rgba(13, 148, 136, 0.12) 0%, transparent 46%),
+                radial-gradient(circle, rgba(6, 95, 70, 0.13) 1px, transparent 1px),
+                linear-gradient(to right, rgba(6, 95, 70, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 95, 70, 0.08) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 22px 22px, 88px 88px, 88px 88px;
+            z-index: 0;
+        }
+
+        .pounamu-halo {
+            position: absolute;
+            top: -8%;
+            left: -8%;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            animation: pulse-halo 5.5s infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes pulse-halo {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.22); }
+        }
+
+        .animate-float { animation: float 4s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1) rotate(-1deg); }
+            50% { transform: translateY(-10px) scale(1.02) rotate(1deg); }
+            100% { transform: translateY(0px) scale(1) rotate(-1deg); }
+        }
+
+        .animate-bounce-fast { animation: bounce-fast 0.6s infinite; }
+        @keyframes bounce-fast {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-18px); }
+        }
+
+        .animate-pulse-glow { animation: pulse-glow 2.5s infinite alternate; }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 14px rgba(16, 185, 129, 0.28); }
+            100% { box-shadow: 0 0 32px rgba(5, 150, 105, 0.52); }
+        }
+
+        .game-btn {
+            box-shadow: 0 5px 0px rgba(6, 78, 59, 0.18);
+            transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.1s cubic-bezier(0.4, 0, 0.2, 1), filter 0.15s ease;
+            touch-action: pan-y !important;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(4px) !important;
+            box-shadow: 0 1px 0px rgba(6, 78, 59, 0.18) !important;
+        }
+        .level-locked { filter: grayscale(100%) opacity(0.6); pointer-events: none; }
+
+        .error-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+        .screen-container {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease-in-out;
+        }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: pop 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            z-index: 100;
+            font-size: 2rem;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.45) rotate(var(--rot)); opacity: 0; }
+        }
+
+        .star-filled {
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 5px #f59e0b);
+            transform: scale(1.12);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .star-empty {
+            filter: grayscale(100%) opacity(0.32);
+            transform: scale(0.9);
+            transition: all 0.3s;
+        }
+
+        /* QA Phase 6 Smartphone Vertical Scroll Hygiene */
+        .scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y !important;
+            overflow-y: auto !important;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area, .scroll-area * {
+            touch-action: pan-y !important;
+        }
+
+        .scroll-area::-webkit-scrollbar { width: 10px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(6, 95, 70, 0.08); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(5, 150, 105, 0.48);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        /* Unified Amber TTS Narration Halo */
+        .tts-active {
+            box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.55) !important;
+            border-color: #f59e0b !important;
+            transform: scale(1.01);
+            transition: all 0.25s ease-in-out;
+        }
+
+        .speech-bubble { position: relative; }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 16px 16px 0;
+            border-style: solid;
+            border-color: #fdfcf7 transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -23px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 22px 22px 0;
+            border-style: solid;
+            border-color: #34d399 transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 0;
+        }
+
+        .nature-element {
+            position: absolute;
+            opacity: 0.36;
+            animation: drift linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            font-size: 3rem;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.07));
+        }
+        @keyframes drift {
+            from { transform: translateX(-20vw) rotate(0deg); }
+            to { transform: translateX(120vw) rotate(360deg); }
+        }
+
+        #level-visual .visual-emoji { font-size: 3.5rem; line-height: 1; }
+        @media (min-width: 640px) { #level-visual .visual-emoji { font-size: 5.25rem; } }
+    </style>
+</head>
+<body>
+
+    <!-- Pounamu Fern-Mist Botanical & Cartographic Atlas Background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden pounamu-grid" aria-hidden="true">
+        <div class="pounamu-halo"></div>
+        <div class="nature-element" style="top: 13%; animation-duration: 50s; font-size: 3.5rem;">🌿</div>
+        <div class="nature-element" style="top: 35%; animation-duration: 64s; animation-delay: -20s; font-size: 3.1rem;">🧭</div>
+        <div class="nature-element" style="top: 57%; animation-duration: 54s; animation-delay: -12s; font-size: 4rem;">🗺️</div>
+        <div class="nature-element" style="top: 78%; animation-duration: 70s; animation-delay: -32s; font-size: 3.3rem;">⛰️</div>
+        <div class="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-emerald-100/75 to-transparent opacity-75"></div>
+    </div>
+
+    <!-- 10 Endemic & Native Aotearoa Wildlife SVGs (Pure Solid Vector Geometry, Zero <defs>) -->
+    <template id="svg-kakapo">
+        <svg viewBox="0 0 110 110" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kākāpō flagship guide">
+            <path d="M22,76 Q10,88 18,96 Q32,94 40,84 Z" fill="#3b5e2b"/>
+            <path d="M44,86 L42,98 M42,98 L36,100 M42,98 L47,100" stroke="#7c6f5b" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M64,86 L66,98 M66,98 L61,100 M66,98 L72,100" stroke="#7c6f5b" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <ellipse cx="55" cy="63" rx="34" ry="31" fill="#4f7c34"/>
+            <ellipse cx="57" cy="69" rx="23" ry="20" fill="#7da348"/>
+            <path d="M44,64 Q49,68 54,64 M58,66 Q63,70 68,66 M48,75 Q53,79 58,75 M60,76 Q65,80 70,76" stroke="#3f6629" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/>
+            <path d="M24,52 Q16,70 30,83 Q42,76 38,56 Z" fill="#3f6829"/>
+            <path d="M84,54 Q93,70 80,82 Q70,74 73,57 Z" fill="#3f6829"/>
+            <circle cx="56" cy="35" r="23" fill="#588739"/>
+            <ellipse cx="47" cy="37" rx="10" ry="11" fill="#c5d996"/>
+            <ellipse cx="65" cy="37" rx="10" ry="11" fill="#c5d996"/>
+            <circle cx="47" cy="35" r="4" fill="#182214"/>
+            <circle cx="65" cy="35" r="4" fill="#182214"/>
+            <circle cx="48.5" cy="33.5" r="1.4" fill="#ffffff"/>
+            <circle cx="66.5" cy="33.5" r="1.4" fill="#ffffff"/>
+            <path d="M51,38 Q56,35 61,38 L56,50 Z" fill="#d4ccb8" stroke="#6b6456" stroke-width="1.2"/>
+            <path d="M49,43 L41,45 M49,45 L42,48 M63,43 L71,45 M63,45 L70,48" stroke="#8fa66a" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M50,14 Q56,8 62,14" stroke="#456e2c" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </svg>
+    </template>
+    <template id="svg-kekeno">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kekeno fur seal guide">
+            <path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/>
+            <path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/>
+            <circle cx="65" cy="35" r="3" fill="#000"/>
+            <circle cx="80" cy="32" r="4" fill="#1a1a1a"/>
+            <path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </template>
+    <template id="svg-kiwi">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kiwi guide">
+            <path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/>
+            <circle cx="25" cy="45" r="15" fill="#5c4033"/>
+            <path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="20" cy="42" r="2.5" fill="#000"/>
+        </svg>
+    </template>
+    <template id="svg-kereru">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kererū native wood pigeon guide">
+            <path d="M14,76 L32,64 L36,78 L18,86 Z" fill="#2c3e50"/>
+            <path d="M44,82 L42,93 M58,82 L60,93" stroke="#b93a32" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="52" cy="60" rx="28" ry="24" fill="#206a5d"/>
+            <path d="M40,56 C42,76 62,82 72,68 C74,56 64,46 50,48 Z" fill="#f8fafc"/>
+            <path d="M28,50 C34,40 50,40 56,52 C46,64 34,64 28,50 Z" fill="#6b3fa0"/>
+            <circle cx="64" cy="34" r="15" fill="#1e7a5b"/>
+            <path d="M54,44 Q64,52 74,44 L70,38 L58,38 Z" fill="#2b8a68"/>
+            <circle cx="69" cy="31" r="3" fill="#c0392b"/>
+            <circle cx="69" cy="31" r="1.4" fill="#111"/>
+            <path d="M77,32 L90,35 L77,39 Z" fill="#d94e34"/>
+        </svg>
+    </template>
+    <template id="svg-kea">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kea alpine parrot guide">
+            <path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+            <path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/>
+            <ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/>
+            <path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/>
+            <path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/>
+            <circle cx="60" cy="35" r="18" fill="#5e6b45"/>
+            <path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/>
+            <circle cx="65" cy="32" r="2.5" fill="#000"/>
+            <circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/>
+        </svg>
+    </template>
+    <template id="svg-whio">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Whio blue duck guide">
+            <ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/>
+            <circle cx="75" cy="40" r="15" fill="#5A6B7C"/>
+            <path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/>
+            <path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/>
+            <circle cx="78" cy="35" r="2.5" fill="#000"/>
+        </svg>
+    </template>
+    <template id="svg-tui">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Tūī forest bird guide">
+            <path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A2B3C"/>
+            <circle cx="55" cy="60" r="6" fill="#FFFFFF"/>
+            <circle cx="65" cy="35" r="2" fill="#000"/>
+            <path d="M68,32 Q85,35 68,40 Z" fill="#111"/>
+        </svg>
+    </template>
+    <template id="svg-ruru">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Ruru morepork owl guide">
+            <ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/>
+            <circle cx="50" cy="35" r="22" fill="#4A3020"/>
+            <circle cx="40" cy="35" r="8" fill="#F4C430"/>
+            <circle cx="60" cy="35" r="8" fill="#F4C430"/>
+            <circle cx="40" cy="35" r="3" fill="#000"/>
+            <circle cx="60" cy="35" r="3" fill="#000"/>
+            <path d="M45,45 L55,45 L50,55 Z" fill="#111"/>
+        </svg>
+    </template>
+    <template id="svg-takahe">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Takahē alpine bird guide">
+            <ellipse cx="45" cy="60" rx="35" ry="30" fill="#204070"/>
+            <ellipse cx="70" cy="40" rx="15" ry="18" fill="#204070"/>
+            <path d="M80,30 Q95,45 80,55 Z" fill="#C03030"/>
+            <circle cx="75" cy="35" r="2.5" fill="#000"/>
+            <path d="M35,80 L35,95 M55,80 L55,95" stroke="#C03030" stroke-width="4"/>
+        </svg>
+    </template>
+    <template id="svg-piwakawaka">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Pīwakawaka fantail guide">
+            <path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/>
+            <path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/>
+            <ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/>
+            <path d="M75,45 L85,42 L78,50 Z" fill="#333"/>
+            <circle cx="65" cy="40" r="3" fill="#000"/>
+            <circle cx="66" cy="39" r="1" fill="#fff"/>
+            <path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/>
+            <path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/>
+            <path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/>
+        </svg>
+    </template>
+
+    <!-- QA Phase 6: 5-Control Top-Right Utility Bar (Exact 172px width at 320px: 44 + 4×28 + 4×4; sm:w-12 sm:h-12 on desktop) -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex gap-1 sm:gap-2 pointer-events-auto items-center">
+        <button id="btn-educator" type="button" class="game-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-sm sm:text-2xl border-2 sm:border-4 border-white shadow-lg" title="Educator Notes &amp; Voice Calibration" aria-label="Educator Notes and Voice Calibration">🎓</button>
+        <button id="btn-sfx" type="button" data-silent-click="true" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-sm sm:text-2xl border-2 sm:border-4 border-white shadow-lg ring-2 ring-amber-300" title="Sound Effects: ON (Tap to toggle)" aria-label="Toggle Sound Effects" aria-pressed="true">🔔</button>
+        <button id="btn-music" type="button" data-silent-click="true" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-sm sm:text-2xl border-2 sm:border-4 border-white shadow-lg" title="Ambient Music: OFF (Tap to toggle)" aria-label="Toggle Ambient Music" aria-pressed="false">🎵</button>
+        <button id="btn-speed" type="button" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white rounded-full w-11 h-7 sm:w-auto sm:px-3.5 sm:h-12 flex items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-base font-extrabold border-2 sm:border-4 border-white shadow-lg" title="Voice Speed: Normal 0.96× (Tap to change)" aria-label="Cycle Voice Speed">
+            <span id="speed-icon" class="text-xs sm:text-lg leading-none">🗣️</span>
+            <span id="speed-label" class="hidden sm:inline tracking-tight">Normal</span>
+            <span id="speed-short" class="sm:hidden text-[9px] font-black leading-none">1×</span>
+        </button>
+        <button id="btn-speech" type="button" data-silent-click="true" class="game-btn bg-sky-600 hover:bg-sky-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-sm sm:text-2xl border-2 sm:border-4 border-white shadow-lg" title="Read Aloud / Stop Narration" aria-label="Read Aloud or Stop Narration">🔊</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-12 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-[#fdfcf7]/95 p-4 sm:p-6 rounded-3xl shadow-2xl border-4 border-emerald-400 mb-3 sm:mb-5 text-center max-w-4xl mx-3 sm:mx-4 z-10 shrink-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-2.5 bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500"></div>
+
+            <!-- Top Hub Meta Bar: Live Dual Progress + QA Unlock + Reset -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-2 mt-1">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider border border-emerald-300">
+                    <span>🧭</span> Core 50 • Ages 10–12 (NZC L3–4)
+                </span>
+                <span id="hub-progress-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] sm:text-xs font-extrabold border border-amber-300">
+                    0/50 Concepts • 0/10 Expeditions
+                </span>
+                <button id="btn-qa-unlock" type="button" class="game-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-900 text-[11px] sm:text-xs font-extrabold border-2 border-teal-300 shadow-sm" title="Unlock all 10 expeditions for educator preview or QA testing">
+                    <span id="qa-unlock-icon">🔓</span>
+                    <span id="qa-unlock-label">QA Unlock All: OFF</span>
+                </button>
+                <button id="btn-reset-hub" type="button" class="game-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-900 text-[11px] sm:text-xs font-extrabold border-2 border-rose-300 shadow-sm" title="Reset all progress and QA lock state">
+                    <span>🔄</span>
+                    <span>Reset Progress</span>
+                </button>
+            </div>
+
+            <!-- Flagship Kākāpō Hub Mount + Gradient Heading with pt-1.5 pb-0.5 Macron Clearance -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
+                <div id="hub-kakapo-badge" class="shrink-0 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center animate-float"></div>
+                <div class="min-w-0">
+                    <h1 class="text-2xl sm:text-4xl md:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-900 pt-1.5 pb-0.5 drop-shadow-sm serif-heading">Kākāpō's Advanced Geography Journey</h1>
+                    <p class="text-emerald-950/90 text-xs sm:text-lg font-semibold max-w-2xl mx-auto leading-relaxed mt-1" id="hub-instruction">Kia ora, Junior Kaitiaki! Grab your compass and field notebook to explore Aotearoa and our wider world through 50 geographic missions.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 relative z-10 w-full max-w-5xl px-3 sm:px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-36 sm:pb-16 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-16 sm:pt-20 pointer-events-none">
+
+        <!-- QA Phase 6: Top-Left Back + Mastery Stars capped at max-w-[40%] (<=128px at 320px => >=36px clearance) -->
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3 pointer-events-auto max-w-[40%] sm:max-w-[48%]">
+            <button id="btn-back" type="button" class="game-btn bg-rose-500 hover:bg-rose-400 text-white rounded-full px-2.5 py-1 sm:px-6 sm:py-2.5 font-extrabold text-xs sm:text-lg border-2 sm:border-4 border-white whitespace-nowrap shadow-lg">⬅️ Atlas</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-2 sm:px-3.5 py-1 sm:py-2 flex items-center gap-0.5 sm:gap-1.5 shadow-lg border-2 border-emerald-300 min-h-[26px] sm:min-h-[44px] flex-wrap" aria-label="Expedition mastery progress"></div>
+        </div>
+
+        <!-- Scrollable Level Play Area Optimized for Smartphones -->
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start p-3 sm:p-6 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-4xl mx-auto">
+                <div id="instruction-box" role="button" tabindex="0" class="speech-bubble bg-[#fdfcf7] p-4 sm:p-7 rounded-3xl shadow-xl border-4 sm:border-8 border-emerald-400 text-center w-full mb-4 sm:mb-7 transition-all duration-300 z-20 cursor-pointer focus:outline-none focus:ring-4 focus:ring-amber-400" title="Tap or press Enter/Space to read scenario aloud">
+                    <div id="level-stage-badge" class="inline-block px-3 py-0.5 mb-2 rounded-full bg-emerald-100 text-emerald-900 text-xs sm:text-sm font-bold uppercase tracking-wider border border-emerald-200"></div>
+                    <p id="level-instruction" class="text-base sm:text-2xl md:text-3xl text-slate-800 leading-snug serif-heading"></p>
+                </div>
+
+                <!-- Unified Germane Feedback Banner (Diagnostic Field Clue on Wrong / Schema Takeaway + Self-Paced Advance on Right) -->
+                <div id="feedback-banner" aria-live="polite" class="hidden w-full max-w-3xl rounded-3xl px-4 py-3.5 sm:px-6 sm:py-4 mb-4 border-4 shadow-lg z-20 transition-all duration-300">
+                    <div class="flex items-start gap-2.5 sm:gap-3">
+                        <span id="feedback-icon" class="text-2xl sm:text-3xl shrink-0 leading-none mt-0.5">🧭</span>
+                        <div class="flex-1 min-w-0 text-left">
+                            <div id="feedback-label" class="font-extrabold uppercase text-xs sm:text-sm tracking-wider mb-0.5"></div>
+                            <p id="feedback-text" class="text-sm sm:text-lg font-semibold leading-snug"></p>
+                        </div>
+                        <button id="btn-listen-feedback" type="button" data-silent-click="true" class="game-btn bg-white/90 hover:bg-white text-slate-800 border-2 border-slate-300 rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-lg sm:text-2xl shrink-0 shadow" title="Listen to feedback / Stop narration" aria-label="Listen to feedback">🔊</button>
+                    </div>
+                    <div id="feedback-action-row" class="hidden mt-3.5 flex justify-end">
+                        <button id="btn-next-brief" type="button" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-lg px-5 py-2.5 sm:px-7 sm:py-3 rounded-full border-2 sm:border-4 border-white shadow-lg flex items-center gap-2">
+                            <span id="btn-next-brief-label">Next Mission</span>
+                            <span>➡️</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="level-character" class="mb-2 sm:mb-3 z-10 transform scale-90 sm:scale-100 origin-bottom filter drop-shadow-2xl"></div>
+                <div id="level-visual" class="bg-white/95 p-3.5 sm:p-5 rounded-full shadow-lg border-4 border-emerald-200 font-extrabold text-slate-800 text-center flex items-center justify-center min-w-[88px] min-h-[88px] sm:min-w-[116px] sm:min-h-[116px] mb-4 sm:mb-6 transition-transform duration-200 animate-pulse-glow"></div>
+            </div>
+
+            <!-- Swipe / Scroll Hint for Smaller Smartphone Screens -->
+            <div class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-900/80 bg-emerald-100/85 px-3 py-1 rounded-full mb-3 border border-emerald-300/70 flex items-center gap-1.5 shrink-0">
+                <span>↕️</span> Swipe up &amp; down to read all 3 field choices
+            </div>
+
+            <!-- Option Cards Container -->
+            <div id="level-options" class="flex flex-col w-full max-w-3xl gap-3 sm:gap-4 shrink-0 px-1 sm:px-2"></div>
+
+            <!-- Explicit 45svh Bottom Scroll Cushion for QA Phase 6 Smartphone Ergonomics -->
+            <div class="w-full h-[45svh] min-h-[220px] shrink-0 pointer-events-none"></div>
+        </div>
+
+        <div id="loading-overlay" class="absolute inset-0 bg-emerald-950/80 backdrop-blur-md z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-auto">
+            <div class="text-7xl animate-spin mb-5">🧭</div>
+            <h3 class="text-2xl sm:text-4xl text-emerald-50 bg-emerald-800/90 px-8 sm:px-10 py-4 rounded-full shadow-2xl border-4 border-emerald-400 serif-heading">Plotting Next Waypoint...</h3>
+        </div>
+    </div>
+
+    <!-- LEVEL SUCCESS MODAL -->
+    <div id="modal-success" role="dialog" aria-modal="true" aria-labelledby="success-title" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-[#fdfcf7] p-7 sm:p-10 rounded-3xl shadow-2xl border-8 border-emerald-500 text-center max-w-md mx-4 transform transition-transform scale-90" id="success-box">
+            <div class="text-7xl mb-4 animate-bounce">🧭🌿</div>
+            <h2 class="text-3xl sm:text-4xl text-emerald-800 mb-3 serif-heading" id="success-title">Ka pai, Junior Kaitiaki!</h2>
+            <p class="text-lg sm:text-xl font-semibold text-slate-700 mb-7" id="success-msg">Expedition mastered! Your Aotearoa and global atlas is expanding.</p>
+            <button id="btn-next" type="button" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xl sm:text-2xl py-4 px-8 rounded-full border-4 border-white w-full shadow-lg">Return to Atlas</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL (Flagship Kākāpō Celebration) -->
+    <div id="modal-finale" role="dialog" aria-modal="true" aria-labelledby="finale-title" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-[#fdfcf7] p-7 sm:p-10 rounded-3xl shadow-2xl border-8 border-emerald-500 text-center max-w-lg mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 pounamu-grid opacity-40 pointer-events-none"></div>
+            <div id="finale-kakapo" class="flex justify-center mb-3 relative z-10 animate-float"></div>
+            <h2 id="finale-title" class="text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-amber-600 mb-3 pt-1.5 pb-0.5 relative z-10 serif-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-lg sm:text-xl font-semibold text-slate-700 mb-7 relative z-10">You mastered all 50 concepts in Kākāpō's Advanced Geography Journey! You think like a skilled geographer and kaitiaki of Aotearoa.</p>
+            <button id="btn-restart" type="button" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xl sm:text-2xl py-4 px-8 rounded-full border-4 border-white w-full shadow-xl relative z-10">Reset Progress &amp; Play Again</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR NOTES & AUDIO CALIBRATION MODAL -->
+    <div id="modal-educator" role="dialog" aria-modal="true" aria-labelledby="educator-title" class="absolute inset-0 bg-slate-900/65 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-[#fdfcf7] p-6 sm:p-9 rounded-3xl shadow-2xl border-8 border-emerald-600 max-w-3xl mx-4 transform transition-transform scale-90 max-h-[90vh] overflow-y-auto scroll-area" id="educator-box">
+            <h2 id="educator-title" class="text-2xl sm:text-4xl text-emerald-900 mb-5 pt-1 pb-0.5 text-center serif-heading">Educator Notes: Sweller CLT &amp; Geography</h2>
+
+            <div class="text-slate-800 space-y-5 mb-7 text-sm sm:text-base font-medium leading-relaxed">
+                <p><strong>Kākāpō's Advanced Geography Journey (Core 50)</strong> scales 50 geographic concepts to <strong>Ages 10–12 (NZC Levels 3–4 / Years 6–8)</strong> through authentic Aotearoa and global field scenarios, uniting experiential inquiry with John Sweller's <strong>Cognitive Load Theory (CLT)</strong>:</p>
+
+                <ul class="list-disc pl-6 space-y-2.5">
+                    <li><strong>Managing Intrinsic Load (Element Interactivity):</strong> Concepts progress systematically across 10 expeditions—from spatial tools and compass bearings (<em>Seed</em>), through geomorphology, catchments, and global biomes (<em>Sprout</em>), to borders, coordinates, GPS, and interdependence (<em>Stem</em>), culminating in applied geographic fieldwork and <em>Kaitiakitanga</em> (<em>Bloom</em>).</li>
+                    <li><strong>Minimizing Extraneous Load &amp; Psychometric Balance:</strong> The Pounamu fern-mist cartographic workspace pairs macron-verified <em>Lora</em> (700) and <em>Inter</em> typography with balanced option triads (&le; 15% length spread), Fisher-Yates randomization, decoupled SFX/Music, and mobile-safe vertical scrolling.</li>
+                    <li><strong>Optimizing Germane Load (Self-Paced Reflection):</strong> Plausible geographic misconceptions replace trivial distractors. Wrong choices deliver a diagnostic <strong>Field Clue</strong>, while correct choices present an explanatory <strong>Schema Takeaway</strong> with a self-paced <code>Next Mission</code> advance (or <code>Enter</code> key) so working memory consolidates schemas without premature auto-advancing.</li>
+                    <li><strong>Respectful Te Reo Māori Visual &amp; Single-Voice Audio Architecture:</strong> Authentic Te Reo Māori kupu with Te Aka–verified precomposed macrons remain visible on screen for cultural literacy, while the single-voice English engine translates kupu smoothly into English equivalents and preserves accent-tuned <em>Kākāpō</em> pronunciation (<code>Kaarkaarpaw</code> vs. <code>Kaahkaahpoh</code>).</li>
+                </ul>
+
+                <!-- Single-Voice Calibration Panel -->
+                <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="text-lg sm:text-xl text-emerald-900 serif-heading">🔊 Read-Aloud Voice Calibration</h3>
+                        <span id="active-voice-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-950 border border-emerald-300">Detecting voice...</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-emerald-950/80">Installed English voices are ranked NZ &rarr; AU &rarr; GB &rarr; US (preferring natural female voices). Select another voice or test the Geography audio sample below:</p>
+                    <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                        <select id="educator-voice-select" aria-label="Select read-aloud voice" class="flex-1 bg-white border-2 border-emerald-400 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">Loading browser voices...</option>
+                        </select>
+                        <button id="btn-test-voice" type="button" data-silent-click="true" class="game-btn bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm sm:text-base px-5 py-2.5 rounded-xl border-2 border-white whitespace-nowrap shadow">🔊 Test Read-Aloud</button>
+                    </div>
+                </div>
+
+                <!-- Mandatory Peer-Reviewed Sweller CLT References -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm text-slate-700">
+                    <h3 class="text-base sm:text-lg text-emerald-900 serif-heading">Peer-Reviewed Academic Framework</h3>
+                    <ol class="list-decimal pl-5 space-y-1.5">
+                        <li>Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (2019). Cognitive Architecture and Instructional Design: 20 Years Later. <em>Educational Psychology Review</em>, 31(2), 261–292. <a href="https://doi.org/10.1007/s10648-019-09465-5" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1007/s10648-019-09465-5</a></li>
+                        <li>Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (1998). Cognitive Architecture and Instructional Design. <em>Educational Psychology Review</em>, 10(3), 251–296. <a href="https://doi.org/10.1023/A:1022193728205" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1023/A:1022193728205</a></li>
+                        <li>Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. <em>Cognitive Science</em>, 12(2), 257–285. <a href="https://doi.org/10.1207/s15516709cog1202_4" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1207/s15516709cog1202_4</a></li>
+                    </ol>
+                </div>
+            </div>
+
+            <button id="btn-close-educator" type="button" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xl py-3.5 px-8 rounded-full border-4 border-white w-full text-center shadow-lg">Back to the Atlas</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+         * 1. STATE MANAGEMENT & TIMER HYGIENE (QA PHASE 7)
+         * ========================================================================= */
+        const GameState = {
+            unlockedLevel: 1,
+            savedProgressLevel: 1,
+            qaUnlockedAll: false,
+            completedLevels: new Set(),
+            masteredConcepts: new Set(),
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            hasMasteredCurrentQuestion: false,
+            hasAdvancedCurrentQuestion: false,
+            isTransitioning: false,
+            activeFeedbackText: ''
+        };
+        window.GameState = GameState;
+
+        const pendingTimers = new Set();
+
+        function scheduleSafeTimer(callback, delayMs) {
+            const id = setTimeout(() => {
+                pendingTimers.delete(id);
+                callback();
+            }, delayMs);
+            pendingTimers.add(id);
+            return id;
+        }
+
+        function clearPendingTimers() {
+            pendingTimers.forEach((id) => clearTimeout(id));
+            pendingTimers.clear();
+        }
+
+        function hideLoadingOverlayImmediate() {
+            const loader = document.getElementById('loading-overlay');
+            if (!loader) return;
+            loader.classList.add('opacity-0', 'hidden');
+            loader.classList.remove('flex', 'pointer-events-auto');
+        }
+
+        /* =========================================================================
+         * 2. AGE-CALIBRATED SPEECH PACING (AGES 10–12: 0.96× / 0.84× / 1.08×)
+         * ========================================================================= */
+        const SpeechPacing = {
+            modes: [
+                { rate: 0.96, pauseMs: 260, label: 'Normal', shortLabel: '1×',    icon: '🗣️', title: 'Voice Speed: Normal 0.96× (Tap to change)' },
+                { rate: 0.84, pauseMs: 360, label: 'Steady', shortLabel: '0.8×',  icon: '🐢', title: 'Voice Speed: Steady 0.84× (Tap to change)' },
+                { rate: 1.08, pauseMs: 200, label: 'Brisk',  shortLabel: '1.1×',  icon: '⚡', title: 'Voice Speed: Brisk 1.08× (Tap to change)' }
+            ],
+            currentIndex: 0,
+            get current() { return this.modes[this.currentIndex]; },
+            cycle() {
+                this.currentIndex = (this.currentIndex + 1) % this.modes.length;
+                return this.current;
+            }
+        };
+
+        /* =========================================================================
+         * 3. DECOUPLED TONE.JS AUDIO ENGINE (INDEPENDENT SFX & AMBIENT MUSIC)
+         * ========================================================================= */
+        const SoundManager = {
+            isSfxEnabled: true,
+            isMusicPlaying: false,
+            initialized: false,
+            bgMusic: null,
+            bgParts: [],
+            uiSynth: null,
+            fxSynth: null,
+            errorSynth: null,
+
+            ensureInit() {
+                if (this.initialized) return true;
+                try {
+                    if (typeof Tone === 'undefined') return false;
+                    this.uiSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.08, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    this.uiSynth.volume.value = -13;
+
+                    this.fxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.04, decay: 0.28, sustain: 0.2, release: 0.9 }
+                    }).toDestination();
+                    this.fxSynth.volume.value = -10;
+
+                    this.errorSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.05,
+                        octaves: 2,
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.25, sustain: 0, release: 0.18 }
+                    }).toDestination();
+                    this.errorSynth.volume.value = -10;
+
+                    this.bgMusic = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.2, decay: 0.3, sustain: 0.2, release: 1 }
+                    }).toDestination();
+                    this.bgMusic.volume.value = -26;
+
+                    const melodies = [
+                        [{ time: '0:0:0', note: 'C4', dur: '4n' }, { time: '0:1:0', note: 'G4', dur: '4n' }, { time: '0:2:0', note: 'E4', dur: '2n' }],
+                        [{ time: '0:0:0', note: 'D4', dur: '4n' }, { time: '0:1:0', note: 'A4', dur: '4n' }, { time: '0:2:0', note: 'F4', dur: '2n' }]
+                    ];
+
+                    this.bgParts = melodies.map((mel) => {
+                        const part = new Tone.Part((time, value) => {
+                            try {
+                                if (this.bgMusic) this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                            } catch (e) { /* ignore */ }
+                        }, mel);
+                        part.loop = true;
+                        part.loopEnd = '1m';
+                        return part;
+                    });
+
+                    Tone.Transport.loop = true;
+                    Tone.Transport.loopEnd = '8m';
+                    this.bgParts[0].start('0m').stop('4m');
+                    this.bgParts[1].start('4m').stop('8m');
+                    Tone.Transport.bpm.value = 92;
+                    this.initialized = true;
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            },
+
+            async unlockAudioContext() {
+                try {
+                    if (typeof Tone === 'undefined') return false;
+                    if (Tone.context && Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    return this.ensureInit();
+                } catch (err) {
+                    return false;
+                }
+            },
+
+            async playClick() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.unlockAudioContext();
+                    if (ready && this.uiSynth) {
+                        this.uiSynth.triggerAttackRelease('A5', '32n');
+                    }
+                } catch (err) { /* ignore mobile audio restriction */ }
+            },
+
+            async playSuccess() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.unlockAudioContext();
+                    if (ready && this.fxSynth) {
+                        this.fxSynth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '8n', Tone.now());
+                    }
+                } catch (err) { /* ignore */ }
+            },
+
+            async playError() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.unlockAudioContext();
+                    if (ready && this.errorSynth) {
+                        this.errorSynth.triggerAttackRelease('C2', '8n');
+                    }
+                } catch (err) { /* ignore */ }
+            },
+
+            toggleSfx() {
+                try {
+                    this.isSfxEnabled = !this.isSfxEnabled;
+                    const btn = document.getElementById('btn-sfx');
+                    if (!btn) return;
+                    btn.textContent = this.isSfxEnabled ? '🔔' : '🔕';
+                    btn.setAttribute('aria-pressed', String(this.isSfxEnabled));
+                    btn.title = this.isSfxEnabled ? 'Sound Effects: ON (Tap to toggle)' : 'Sound Effects: OFF (Tap to toggle)';
+                    if (this.isSfxEnabled) {
+                        btn.classList.replace('bg-slate-500', 'bg-emerald-600');
+                        btn.classList.add('ring-2', 'ring-amber-300');
+                    } else {
+                        btn.classList.replace('bg-emerald-600', 'bg-slate-500');
+                        btn.classList.remove('ring-2', 'ring-amber-300');
+                    }
+                } catch (err) { /* ignore */ }
+            },
+
+            async toggleMusic() {
+                const btn = document.getElementById('btn-music');
+                try {
+                    const ready = await this.unlockAudioContext();
+                    if (!ready) return;
+
+                    if (this.isMusicPlaying) {
+                        Tone.Transport.pause();
+                        this.isMusicPlaying = false;
+                        if (btn) {
+                            btn.classList.replace('bg-emerald-800', 'bg-emerald-700');
+                            btn.classList.remove('ring-2', 'ring-amber-300');
+                            btn.setAttribute('aria-pressed', 'false');
+                            btn.title = 'Ambient Music: OFF (Tap to toggle)';
+                        }
+                    } else {
+                        Tone.Transport.start();
+                        this.isMusicPlaying = true;
+                        if (btn) {
+                            btn.classList.replace('bg-emerald-700', 'bg-emerald-800');
+                            btn.classList.add('ring-2', 'ring-amber-300');
+                            btn.setAttribute('aria-pressed', 'true');
+                            btn.title = 'Ambient Music: ON (Tap to toggle)';
+                        }
+                    }
+                } catch (err) { /* ignore */ }
+            }
+        };
+
+        /* =========================================================================
+         * 4. SINGLE-VOICE ENGLISH AUDIO ENGINE & RESPECTFUL TE REO MĀORI MAP
+         * ========================================================================= */
+        const PREFERRED_FEMALE_NAMES = [
+            'molly', 'aria', 'natasha', 'sonia', 'libby',
+            'karen', 'catherine', 'hazel', 'samantha', 'serena',
+            'martha', 'moira', 'tessa', 'fiona', 'google uk english female'
+        ];
+
+        // Deduplicated Geography & Aotearoa Te Reo Māori Spoken Map (sorted longest-key-first)
+        const englishSpokenMap = {
+            "Aotearoa New Zealand": "New Zealand",
+            "Kā Tiritiri o te Moana": "the Southern Alps",
+            "Te Moana-nui-a-Kiwa": "the Pacific Ocean",
+            "Te Mana o te Wai": "the Health of the Water principle",
+            "Tino Pai Rawa Atu": "Outstanding work",
+            "Te Ika-a-Māui": "the North Island",
+            "Te Waipounamu": "the South Island",
+            "Ki uta ki tai": "from the mountains to the sea",
+            "West Coast ngahere": "West Coast native forest",
+            "coastal Wāhi Tapu": "coastal sacred heritage sites",
+            "historic Wāhi Tapu": "historic sacred heritage sites",
+            "Wāhi Tapu sites": "sacred heritage sites",
+            "Wāhi Tapu site": "sacred heritage site",
+            "Wāhi Tapu": "sacred heritage sites",
+            "Junior Kaitiaki": "Junior Guardian",
+            "caring kaitiaki": "caring guardians",
+            "native kererū": "native wood pigeons",
+            "native tōtara": "native totara trees",
+            "natural maunga": "natural mountains",
+            "serve whānau": "serve families",
+            "whānau relocate": "families relocate",
+            "Waikato Awa": "Waikato River",
+            "Mount Ruapehu": "Mount Ruapehu",
+            "Lake Taupō": "Lake Taupo",
+            "Whenua Hou": "Codfish Island",
+            "Te Reo Māori": "the indigenous Maori language",
+            "Tangata whenua": "indigenous people of the land",
+            "Mana whenua": "local indigenous land guardians",
+            "Kaitiakitanga": "environmental guardianship",
+            "Manaakitanga": "warm hospitality",
+            "Papatūānuku": "Earth Mother",
+            "Mātauranga": "traditional knowledge",
+            "Pīwakawaka": "Fantail",
+            "Aotearoa": "New Zealand",
+            "Kaitiaki": "Guardian",
+            "Kaumātua": "respected elders",
+            "Tamariki": "children",
+            "Rakiura": "Stewart Island",
+            "Pūrākau": "traditional stories",
+            "Pōwhiri": "traditional welcome",
+            "Pounamu": "greenstone",
+            "Tikanga": "cultural protocols",
+            "Aoraki": "Mount Cook",
+            "Kia ora": "Hello",
+            "Ka pai": "Well done",
+            "Kekeno": "New Zealand fur seal",
+            "Takahē": "alpine flightless bird",
+            "Kererū": "native wood pigeon",
+            "Whānau": "families",
+            "Whenua": "land",
+            "Ngahere": "native forest",
+            "Maunga": "mountain",
+            "Moana": "ocean",
+            "Kuaka": "bar-tailed godwits",
+            "Taonga": "cultural treasures",
+            "Kōrero": "stories and discussion",
+            "Tōtara": "totara trees",
+            "Kōwhai": "kowhai trees",
+            "Mānuka": "manuka trees",
+            "Tohorā": "southern right whale",
+            "Kororā": "little blue penguin",
+            "Kōkopu": "native freshwater fish",
+            "Kōura": "freshwater crayfish",
+            "Māori": "indigenous New Zealand",
+            "Taupō": "Taupo",
+            "Mangō": "shark",
+            "Pāua": "abalone",
+            "Whio": "blue duck",
+            "Ruru": "morepork owl",
+            "Wētā": "native insect",
+            "Hapū": "sub-tribes",
+            "Waka": "canoe",
+            "Kura": "school",
+            "Mana": "authority and prestige",
+            "Kupu": "words",
+            "Motu": "island",
+            "Tūī": "native forest songbird",
+            "Kea": "alpine parrot",
+            "Awa": "river",
+            "Iwi": "indigenous tribes",
+            "Kai": "food",
+            "Hui": "gathering"
+        };
+
+        const sortedSpokenEntries = Object.entries(englishSpokenMap)
+            .sort((a, b) => b[0].length - a[0].length);
+
+        const SpeechEngine = {
+            currentVoice: null,
+            userSelectedVoiceURI: null,
+            activeUtterance: null,
+            speechTimeout: null,
+            speechFallbackTimer: null,
+            currentSession: 0,
+            isSpeaking: false,
+            activeTargetEl: null,
+            activeTextKey: '',
+
+            scoreEnglishVoice(v) {
+                const lang = (v.lang || '').replace('_', '-').toLowerCase();
+                if (!lang.startsWith('en')) return -1;
+                let score = 0;
+                if (lang.startsWith('en-nz')) score += 400;
+                else if (lang.startsWith('en-au')) score += 300;
+                else if (lang.startsWith('en-gb')) score += 200;
+                else if (lang.startsWith('en-us')) score += 100;
+                else score += 50;
+
+                const lowerName = (v.name || '').toLowerCase();
+                const femaleIdx = PREFERRED_FEMALE_NAMES.findIndex((n) => lowerName.includes(n));
+                if (femaleIdx !== -1) {
+                    score += (80 - femaleIdx * 3);
+                } else if (lowerName.includes('female') || lowerName.includes('natural') || lowerName.includes('neural')) {
+                    score += 45;
+                }
+                if (lowerName.includes('male') && !lowerName.includes('female')) {
+                    score -= 35;
+                }
+                return score;
+            },
+
+            isNonRhoticVoice(voice) {
+                if (!voice) return true;
+                const lang = (voice.lang || '').replace('_', '-').toLowerCase();
+                const name = (voice.name || '').toLowerCase();
+                if (lang.startsWith('en-nz') || lang.startsWith('en-au') || lang.startsWith('en-gb') || lang.startsWith('en-za')) {
+                    return true;
+                }
+                return ['molly', 'natasha', 'sonia', 'libby', 'karen', 'catherine', 'hazel', 'serena', 'martha']
+                    .some((n) => name.includes(n));
+            },
+
+            updateActiveVoiceBadge() {
+                const badge = document.getElementById('active-voice-badge');
+                if (!badge) return;
+                if (!this.currentVoice) {
+                    badge.textContent = 'Default English • Kākāpō: Kaarkaarpaw';
+                    return;
+                }
+                const tuning = this.isNonRhoticVoice(this.currentVoice) ? 'Kaarkaarpaw' : 'Kaahkaahpoh';
+                badge.textContent = `${this.currentVoice.name} (${this.currentVoice.lang}) • ${tuning}`;
+            },
+
+            populateVoiceSelector(rankedVoices) {
+                const select = document.getElementById('educator-voice-select');
+                if (!select) return;
+                select.textContent = '';
+
+                if (!rankedVoices.length) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Default Browser English Voice';
+                    select.appendChild(opt);
+                    return;
+                }
+
+                rankedVoices.forEach((v) => {
+                    const opt = document.createElement('option');
+                    opt.value = v.voiceURI;
+                    opt.textContent = `${v.name} (${v.lang})`;
+                    if (this.currentVoice && v.voiceURI === this.currentVoice.voiceURI) {
+                        opt.selected = true;
+                    }
+                    select.appendChild(opt);
+                });
+            },
+
+            loadVoices() {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    const allVoices = window.speechSynthesis.getVoices();
+                    if (!allVoices.length) return;
+
+                    const rankedEnglish = allVoices
+                        .filter((v) => (v.lang || '').toLowerCase().startsWith('en'))
+                        .sort((a, b) => this.scoreEnglishVoice(b) - this.scoreEnglishVoice(a));
+
+                    if (this.userSelectedVoiceURI) {
+                        const chosen = rankedEnglish.find((v) => v.voiceURI === this.userSelectedVoiceURI);
+                        if (chosen) this.currentVoice = chosen;
+                    }
+                    if (!this.currentVoice && rankedEnglish.length) {
+                        this.currentVoice = rankedEnglish[0];
+                    }
+                    this.populateVoiceSelector(rankedEnglish);
+                    this.updateActiveVoiceBadge();
+                } catch (err) { /* ignore */ }
+            },
+
+            sanitizeForSpeech(text, voice = this.currentVoice) {
+                if (!text) return '';
+                let safeText = String(text);
+
+                // 1. Flagship Exception: Accent-tuned pronunciation for Kākāpō using Unicode lookarounds
+                const kakapoSpoken = this.isNonRhoticVoice(voice) ? 'Kaarkaarpaw' : 'Kaahkaahpoh';
+                try {
+                    safeText = safeText.replace(/(?<![\p{L}\p{N}])Kākāpō(?:'s)?(?![\p{L}\p{N}])/giu, (match) => {
+                        return match.toLowerCase().endsWith("'s") ? `${kakapoSpoken}'s` : kakapoSpoken;
+                    });
+                } catch (e) {
+                    safeText = safeText.replace(/Kākāpō('s)?/gi, (_, poss) => poss ? `${kakapoSpoken}'s` : kakapoSpoken);
+                }
+
+                // 2. Translate all other Te Reo Māori phrases longest-key-first with Unicode boundaries
+                for (const [key, value] of sortedSpokenEntries) {
+                    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    try {
+                        safeText = safeText.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapedKey}(?![\\p{L}\\p{N}])`, 'giu'), value);
+                    } catch (e) {
+                        safeText = safeText.replace(new RegExp(`(^|[^a-zA-ZāēīōūĀĒĪŌŪ])(${escapedKey})(?=[^a-zA-ZāēīōūĀĒĪŌŪ]|$)`, 'gi'), `$1${value}`);
+                    }
+                }
+
+                // 3. Geography & NZ Curriculum notation / prosody expansions (QA Phase 3)
+                safeText = safeText
+                    .replace(/\bNZC\s+Levels?\s*3\s*[–-]\s*4\b/gi, 'New Zealand Curriculum Levels 3 to 4')
+                    .replace(/\bNZC\s+L3\s*[–-]\s*4\b/gi, 'New Zealand Curriculum Levels 3 to 4')
+                    .replace(/\bNZC\b/g, 'New Zealand Curriculum')
+                    .replace(/\bCLT\b/g, 'Cognitive Load Theory')
+                    .replace(/\bDOC\b/g, 'Department of Conservation')
+                    .replace(/\bQ&A\b/gi, 'question and answer')
+                    .replace(/(\d+)\s*°\s*S\b/g, '$1 degrees South')
+                    .replace(/(\d+)\s*°\s*N\b/g, '$1 degrees North')
+                    .replace(/(\d+)\s*°\s*E\b/g, '$1 degrees East')
+                    .replace(/(\d+)\s*°\s*W\b/g, '$1 degrees West')
+                    .replace(/(\d+)\s*°\s*C\b/g, '$1 degrees Celsius')
+                    .replace(/(\d+)\s*[–-]\s*(\d+)/g, '$1 to $2')
+                    .replace(/(\d+(?:\.\d+)?)\s*×/g, '$1 times')
+                    .replace(/(\d+(?:\.\d+)?)\s*%/g, '$1 percent')
+                    .replace(/≤/g, 'less than or equal to ')
+                    .replace(/≥/g, 'greater than or equal to ')
+                    .replace(/~/g, 'about ');
+
+                // 4. Hardened English article & duplicate-word cleanup (u-consonant, silent-h, plural guards)
+                safeText = safeText
+                    .replace(/\ba\s+(?=(?:hour|honest|heir|honour|honor)\b)/gi, 'an ')
+                    .replace(/\ba\s+(?!(?:uni|use|usu|one|once|eu|utensil|utility|ukulele|u-))([aeiou]\w*)/gi, 'an $1')
+                    .replace(/\ban\s+(?=(?:uni|use|usu|one|once|eu|utensil|utility|ukulele|u-|[bcdfghjklmnpqrstvwxyz])(?!hour|honest|heir|honour|honor))/gi, 'a ')
+                    .replace(/\b(?:a|an)\s+(respected elders|indigenous tribes|sub-tribes|cultural treasures|families|local indigenous land guardians|cultural protocols|traditional stories|guardians|bar-tailed godwits|sacred heritage sites|native wood pigeons|totara trees|kowhai trees|manuka trees|children|words)\b/gi, '$1')
+                    .replace(/\bthe\s+the\b/gi, 'the')
+                    .replace(/\ba fur seals\b/gi, 'a fur seal');
+
+                // 5. Punctuation smoothing
+                safeText = safeText
+                    .replace(/\s*[—–]\s*/g, ', ')
+                    .replace(/(^|[^a-zA-ZāēīōūĀĒĪŌŪ])'(.+?)'(?=[^a-zA-ZāēīōūĀĒĪŌŪ]|$)/g, '$1$2');
+
+                return safeText.replace(/\s{2,}/g, ' ').trim();
+            },
+
+            clearHalo() {
+                if (this.activeTargetEl) {
+                    this.activeTargetEl.classList.remove('tts-active');
+                    this.activeTargetEl = null;
+                }
+                document.querySelectorAll('.tts-active').forEach((el) => el.classList.remove('tts-active'));
+            },
+
+            stop() {
+                this.currentSession++;
+                this.isSpeaking = false;
+                this.activeTextKey = '';
+                if (this.speechTimeout) {
+                    clearTimeout(this.speechTimeout);
+                    this.speechTimeout = null;
+                }
+                if (this.speechFallbackTimer) {
+                    clearTimeout(this.speechFallbackTimer);
+                    this.speechFallbackTimer = null;
+                }
+                if ('speechSynthesis' in window) {
+                    try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+                }
+                this.clearHalo();
+                this.activeUtterance = null;
+            },
+
+            toggleSpeak(text, targetEl = null, onEndCallback = null) {
+                const key = String(text || '').trim();
+                if (this.isSpeaking && this.activeTargetEl === targetEl && this.activeTextKey === key) {
+                    this.stop();
+                    return;
+                }
+                this.speak(key, targetEl, onEndCallback);
+            },
+
+            speak(text, targetEl = null, onEndCallback = null) {
+                if (!('speechSynthesis' in window)) {
+                    if (typeof onEndCallback === 'function') scheduleSafeTimer(onEndCallback, 900);
+                    return;
+                }
+
+                this.stop();
+                const sessionId = this.currentSession;
+                const cleanText = this.sanitizeForSpeech(text, this.currentVoice);
+                if (!cleanText) {
+                    if (typeof onEndCallback === 'function') onEndCallback();
+                    return;
+                }
+
+                this.isSpeaking = true;
+                this.activeTargetEl = targetEl;
+                this.activeTextKey = String(text || '').trim();
+                if (targetEl) targetEl.classList.add('tts-active');
+
+                this.speechTimeout = setTimeout(() => {
+                    if (sessionId !== this.currentSession) return;
+                    if (!this.currentVoice) this.loadVoices();
+
+                    try {
+                        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                    } catch (e) { /* ignore */ }
+
+                    const rawChunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+                    const chunks = rawChunks.map((c) => c.trim()).filter(Boolean);
+                    const pacing = SpeechPacing.current;
+                    let callbackFired = false;
+
+                    const finishAll = () => {
+                        if (sessionId !== this.currentSession) return;
+                        if (this.speechFallbackTimer) {
+                            clearTimeout(this.speechFallbackTimer);
+                            this.speechFallbackTimer = null;
+                        }
+                        this.isSpeaking = false;
+                        this.activeTextKey = '';
+                        this.clearHalo();
+                        this.activeUtterance = null;
+                        if (!callbackFired && typeof onEndCallback === 'function') {
+                            callbackFired = true;
+                            onEndCallback();
+                        }
+                    };
+
+                    const wordCount = cleanText.split(/\s+/).length;
+                    const msPerWord = Math.round(500 / pacing.rate);
+                    const totalPauseMs = Math.max(0, chunks.length - 1) * pacing.pauseMs;
+                    const safetyDurationMs = Math.max(2800, wordCount * msPerWord + totalPauseMs + 1400);
+                    this.speechFallbackTimer = setTimeout(finishAll, safetyDurationMs);
+
+                    let chunkIndex = 0;
+                    const speakNextChunk = () => {
+                        if (sessionId !== this.currentSession) return;
+                        if (chunkIndex >= chunks.length) {
+                            finishAll();
+                            return;
+                        }
+
+                        try {
+                            const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                            this.activeUtterance = utterance;
+                            if (this.currentVoice) utterance.voice = this.currentVoice;
+                            utterance.rate = pacing.rate;
+                            utterance.pitch = 1.02;
+
+                            utterance.onend = () => {
+                                if (sessionId !== this.currentSession) return;
+                                chunkIndex++;
+                                if (chunkIndex < chunks.length) {
+                                    this.speechTimeout = setTimeout(speakNextChunk, pacing.pauseMs);
+                                } else {
+                                    finishAll();
+                                }
+                            };
+
+                            utterance.onerror = () => {
+                                if (sessionId !== this.currentSession) return;
+                                finishAll();
+                            };
+
+                            window.speechSynthesis.speak(utterance);
+                        } catch (e) {
+                            finishAll();
+                        }
+                    };
+
+                    speakNextChunk();
+                }, 40);
+            }
+        };
+
+        if ('speechSynthesis' in window) {
+            try {
+                window.speechSynthesis.onvoiceschanged = () => SpeechEngine.loadVoices();
+                SpeechEngine.loadVoices();
+            } catch (e) { /* ignore */ }
+        }
+
+        /* =========================================================================
+         * 5. CORE 50 GEOGRAPHY CURRICULUM (AGES 10–12 / NZC LEVELS 3–4 / SWELLER CLT)
+         * Psychometric QA Verified:
+         * - 10 Expeditions × 5 Missions = 50 sequential concepts (conceptId: 1..50)
+         * - Every prompt strictly 20–27 words (inside 18–32 word target)
+         * - Every option triad strictly <= 12% character spread (inside <= 15%)
+         * - Exact-string correctAnswer matching + Fisher-Yates randomization
+         * ========================================================================= */
+        const levelsData = [
+            {
+                id: 1,
+                stage: "Seed • Spatial Foundations",
+                title: "1. Seed: Spatial Inquiry & Maps",
+                icon: "🌍",
+                subject: "Maps, Globes, Oceans & Continents",
+                characterId: "svg-kakapo",
+                questions: [
+                    {
+                        conceptId: 1,
+                        instruction: "Your class notices coastal suburbs flood during king tides while inland hills stay dry. What core question drives a geographer investigating this spatial pattern?",
+                        visualEmoji: "🧭",
+                        options: [
+                            "Where natural and human features occur, why they sit there, and how those environments interact.",
+                            "Which historic council leader first named those coastal suburbs more than two centuries ago.",
+                            "What chemical elements bond inside saltwater droplets to give ocean water its salty flavour."
+                        ],
+                        correctAnswer: "Where natural and human features occur, why they sit there, and how those environments interact.",
+                        hint: "Geography investigates location, spatial patterns, and how people interact with environments rather than pure chemistry or past dates.",
+                        successMsg: "Ka pai! Geographers analyse spatial patterns—asking where features sit, why they formed there, and how environments connect with people."
+                    },
+                    {
+                        conceptId: 2,
+                        instruction: "Before leading a bushwalk through a forest reserve, you compare a ground photo with a top-down map. Why does the map guide navigation better?",
+                        visualEmoji: "🗺️",
+                        options: [
+                            "Its scaled plan view shows exact distances, track junctions, and terrain hidden behind ridges.",
+                            "Paper maps display live storm clouds and moving native wildlife across the whole forest park.",
+                            "Ground photos hide elevation changes, whereas flat maps physically flatten steep hill slopes."
+                        ],
+                        correctAnswer: "Its scaled plan view shows exact distances, track junctions, and terrain hidden behind ridges.",
+                        hint: "Think about what a ground photo blocks from view—ridges hide what lies behind them, whereas a bird's-eye map looks straight down.",
+                        successMsg: "Spot on! A scaled plan-view map removes visual obstructions so navigators can measure distances and plan routes clearly."
+                    },
+                    {
+                        conceptId: 3,
+                        instruction: "On a flat classroom wall map, Antarctica looks wider than all of Africa. Why does a spinning globe give a much truer size comparison?",
+                        visualEmoji: "🌐",
+                        options: [
+                            "A sphere matches Earth's curve, avoiding stretching distortion caused by flattening a round planet.",
+                            "Wall maps shrink countries near the Equator so shipping routes stay wider and easier to print.",
+                            "Globes copy live satellite scans while flat wall maps are still sketched purely by guesswork."
+                        ],
+                        correctAnswer: "A sphere matches Earth's curve, avoiding stretching distortion caused by flattening a round planet.",
+                        hint: "Picture peeling an orange and pressing the skin flat—the top and bottom edges stretch apart just like polar regions on flat maps.",
+                        successMsg: "Well reasoned! Every flat map projection distorts area or shape slightly, whereas a globe preserves true scale across the whole Earth."
+                    },
+                    {
+                        conceptId: 4,
+                        instruction: "A research buoy released in Cook Strait drifts east across Te Moana-nui-a-Kiwa toward Chile. What does Earth's blue expanse on a globe show?",
+                        visualEmoji: "🌊",
+                        options: [
+                            "Earth's oceans form one vast, interconnected global body of water linked by circulating currents.",
+                            "Each named ocean stays fenced in by underwater rock walls that block currents from crossing.",
+                            "Ocean water stays trapped near the continent where rain fell and rarely travels across basins."
+                        ],
+                        correctAnswer: "Earth's oceans form one vast, interconnected global body of water linked by circulating currents.",
+                        hint: "Even though maps name five ocean regions, check a globe to see whether land actually separates their circulating waters.",
+                        successMsg: "Ka pai! Although we name five ocean regions, global currents link them into one interconnected ocean shaping climate and marine life."
+                    },
+                    {
+                        conceptId: 5,
+                        instruction: "Comparing a world physical map with a political atlas, how do geographers classify Earth's continents differently from individual nations and countries?",
+                        visualEmoji: "🧩",
+                        options: [
+                            "Continents are vast geological landmasses, while countries are human political territories inside them.",
+                            "Continents always share one single government and law, whereas countries cover small offshore islands.",
+                            "Countries never adjust their borders over time, while continents redraw whenever large cities expand."
+                        ],
+                        correctAnswer: "Continents are vast geological landmasses, while countries are human political territories inside them.",
+                        hint: "Think of Europe or Africa—notice how many separate nations with their own governments exist across one massive landmass.",
+                        successMsg: "Great distinction! Continents are giant physical landmasses, whereas countries are human political divisions established across that land."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                stage: "Seed • Navigation Literacy",
+                title: "2. Seed: Compass, Bearings & Keys",
+                icon: "🧭",
+                subject: "Continents, Directions & Legends",
+                characterId: "svg-kekeno",
+                questions: [
+                    {
+                        conceptId: 6,
+                        instruction: "Your atlas groups Aotearoa New Zealand alongside Australia and Pacific islands under Oceania. How many major continental regions make up Earth's land surface?",
+                        visualEmoji: "🌎",
+                        options: [
+                            "Seven major regions: Africa, Antarctica, Asia, Europe, North America, Oceania, and South America.",
+                            "Five major regions, because both Americas plus icy Antarctica are grouped together as ocean zones.",
+                            "Twelve major regions, because every large island nation like Aotearoa counts as its own continent."
+                        ],
+                        correctAnswer: "Seven major regions: Africa, Antarctica, Asia, Europe, North America, Oceania, and South America.",
+                        hint: "Count the major land regions recognised worldwide—remember to include icy Antarctica in the south and Oceania across the Pacific.",
+                        successMsg: "Ka pai! Organising Earth's land into seven continental regions helps geographers compare climates, ecosystems, and cultures globally."
+                    },
+                    {
+                        conceptId: 7,
+                        instruction: "Thick mist rolls across a highland saddle during a tramping trip, hiding distant peaks. How does the compass rose on your map help?",
+                        visualEmoji: "🌟",
+                        options: [
+                            "It establishes map orientation with cardinal directions so you can align tracks with real terrain.",
+                            "It calculates exact summit elevation heights above local sea level in metres for every peak.",
+                            "It forecasts which direction incoming rainstorms will travel across the ridge later that evening."
+                        ],
+                        correctAnswer: "It establishes map orientation with cardinal directions so you can align tracks with real terrain.",
+                        hint: "Before turning left or right at a trail junction, you need to know which edge of your paper map faces true North.",
+                        successMsg: "Excellent! A compass rose anchors map orientation so navigators can match paper map directions accurately to the landscape."
+                    },
+                    {
+                        conceptId: 8,
+                        instruction: "You rotate your topographic map until its North arrow lines up with your magnetic compass needle. What do cardinal North and South represent?",
+                        visualEmoji: "⬆️",
+                        options: [
+                            "Opposite cardinal directions pointing toward Earth's Arctic North Pole and Antarctic South Pole.",
+                            "Uphill and downhill slopes along any ridge, with North always pointing toward the highest summit.",
+                            "Warm and cold coastal currents, with North always pointing inland away from the nearest ocean."
+                        ],
+                        correctAnswer: "Opposite cardinal directions pointing toward Earth's Arctic North Pole and Antarctic South Pole.",
+                        hint: "Rivers can flow north or south depending on slope—cardinal directions align with Earth's rotational poles, not uphill ground.",
+                        successMsg: "Well done! North and South are fixed global directions tied to Earth's rotational poles, independent of local hill slopes."
+                    },
+                    {
+                        conceptId: 9,
+                        instruction: "At dawn in Gisborne, sunlight reaches Aotearoa's eastern coast before lighting up Westland hours later. How do East and West sit on maps?",
+                        visualEmoji: "↔️",
+                        options: [
+                            "When North faces the top edge of a standard map, East sits to the right and West sits to the left.",
+                            "East always points toward the nearest ocean shore, while West always points toward inland hills.",
+                            "East and West swap sides whenever travellers cross from the Northern into the Southern Hemisphere."
+                        ],
+                        correctAnswer: "When North faces the top edge of a standard map, East sits to the right and West sits to the left.",
+                        hint: "Picture Aotearoa with Northland at the top: Gisborne sits on the right-hand side greeting sunrise, and Taranaki sits on the left.",
+                        successMsg: "Spot on! Because Earth rotates eastward, sunrise begins in the East—right on a north-up map—and sets in the West."
+                    },
+                    {
+                        conceptId: 10,
+                        instruction: "You spot dotted brown tracks, blue backcountry huts, and shaded wetlands on a conservation map. Where do you check what each symbol means?",
+                        visualEmoji: "🗝️",
+                        options: [
+                            "The map key or legend, which decodes every colour, line style, and icon printed on that sheet.",
+                            "The map title banner, because cartographers list every terrain icon inside the top heading box.",
+                            "The publisher footnote, where printers describe how to fold waterproof paper during heavy rain."
+                        ],
+                        correctAnswer: "The map key or legend, which decodes every colour, line style, and icon printed on that sheet.",
+                        hint: "Different maps use unique symbols for huts, swamps, or swing bridges—look for the dedicated decoder box beside the map.",
+                        successMsg: "Ka pai! Checking the map key first prevents misreadings, ensuring every trail symbol and terrain colour makes clear sense."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                stage: "Sprout • Geomorphology",
+                title: "3. Sprout: Landforms & Terrain",
+                icon: "⛰️",
+                subject: "Mountains, Valleys, Plains & Islands",
+                characterId: "svg-kiwi",
+                questions: [
+                    {
+                        conceptId: 11,
+                        instruction: "Surveying steep coastal cliffs, volcanic cones, and wide river basins across Aotearoa, what natural forces continually sculpt Earth's varied landforms over time?",
+                        visualEmoji: "🏞️",
+                        options: [
+                            "Tectonic uplift and volcanism pushing crust up, balanced by water, wind, and ice wearing rock down.",
+                            "Ancient meteorite impacts alone, because Earth's solid rocky crust stopped shifting millions of years ago.",
+                            "Seasonal lunar tides stretching solid granite peaks taller each summer and flatter during winter."
+                        ],
+                        correctAnswer: "Tectonic uplift and volcanism pushing crust up, balanced by water, wind, and ice wearing rock down.",
+                        hint: "Picture landforms as a constant tug-of-war: internal planetary forces build rock upward while weather and rivers carve it down.",
+                        successMsg: "Brilliant! Earth's surface is dynamic—tectonic uplift builds landforms while weathering and erosion constantly reshape them."
+                    },
+                    {
+                        conceptId: 12,
+                        instruction: "The snowy peaks of Kā Tiritiri o te Moana rise sharply along the spine of Te Waipounamu. How do major mountain ranges form?",
+                        visualEmoji: "🏔️",
+                        options: [
+                            "Colliding tectonic plates crumple and thrust massive slabs of Earth's crust upward over millennia.",
+                            "Strong westerly winds pile loose beach sand into high ridges until frost freezes it into granite.",
+                            "Deep ocean currents shove tropical coral reefs inland until they stack thousands of metres high."
+                        ],
+                        correctAnswer: "Colliding tectonic plates crumple and thrust massive slabs of Earth's crust upward over millennia.",
+                        hint: "Aotearoa sits right along the active boundary where the Pacific and Australian tectonic plates grind and push together.",
+                        successMsg: "Ka pai! Colliding tectonic plates generate immense uplift along fault lines, raising towering fold and fault-block mountain ranges."
+                    },
+                    {
+                        conceptId: 13,
+                        instruction: "Standing in Fiordland, you gaze down a steep-walled, flat-bottomed trough carved cleanly between two towering peaks. Which landform are you observing here?",
+                        visualEmoji: "🌄",
+                        options: [
+                            "A valley—a low depression between highlands carved slowly by flowing rivers or grinding glaciers.",
+                            "A plateau—a broad, elevated flat-topped tableland lifted high above the surrounding countryside.",
+                            "A delta—a triangular fan of fine silt deposited where a slow river meets calm coastal seawater."
+                        ],
+                        correctAnswer: "A valley—a low depression between highlands carved slowly by flowing rivers or grinding glaciers.",
+                        hint: "Rivers typically cut narrow V-shaped troughs, while heavy Ice Age glaciers scrape out wide U-shaped troughs between ridges.",
+                        successMsg: "Well spotted! Valleys channel water and ice downhill between peaks, often creating natural corridors for ecosystems and roads."
+                    },
+                    {
+                        conceptId: 14,
+                        instruction: "The broad, gently sloping Canterbury Plains stretch from alpine foothills to the sea. Why are plains especially valuable for farming and transport?",
+                        visualEmoji: "🌾",
+                        options: [
+                            "Level terrain and deep alluvial soils dropped by rivers make farming, roads, and railways efficient.",
+                            "Plains receive heavier alpine snowfall than peaks, keeping harvested crops naturally chilled outside.",
+                            "Plains sit completely outside earthquake zones so bridges and buildings need shallow foundations."
+                        ],
+                        correctAnswer: "Level terrain and deep alluvial soils dropped by rivers make farming, roads, and railways efficient.",
+                        hint: "Think about what ancient braided rivers spread across flat lowlands over millennia—fertile silt and wide, easy-to-cross terrain.",
+                        successMsg: "Spot on! Flat relief and fertile river-deposited soils make plains prime hubs for food production and efficient transport networks."
+                    },
+                    {
+                        conceptId: 15,
+                        instruction: "Conservation rangers protect Kākāpō on predator-free sanctuaries like Rakiura and Whenua Hou. What defining geographic feature makes an island so protective?",
+                        visualEmoji: "🏝️",
+                        options: [
+                            "Complete encirclement by water creates a natural moat barrier that shapes unique, protected ecosystems.",
+                            "Sandy beaches border two coastlines while steep cliffs and farmland enclose the remaining inland side.",
+                            "Active tropical underwater volcanoes must build the land recently so mammals never settle on shore."
+                        ],
+                        correctAnswer: "Complete encirclement by water creates a natural moat barrier that shapes unique, protected ecosystems.",
+                        hint: "Why can't introduced land predators simply walk onto offshore sanctuary islands? Notice what surrounds the entire shoreline.",
+                        successMsg: "Ka pai! Complete water isolation defines an island and helps endangered endemic wildlife recover safely from introduced predators."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                stage: "Sprout • Hydrology & Coasts",
+                title: "4. Sprout: Catchments & Waterways",
+                icon: "🌊",
+                subject: "Peninsulas, Rivers, Lakes & Coasts",
+                characterId: "svg-kereru",
+                questions: [
+                    {
+                        conceptId: 16,
+                        instruction: "On a map of Te Ika-a-Māui, the Coromandel juts far into the sea yet stays linked to the mainland. What landform is this?",
+                        visualEmoji: "🏖️",
+                        options: [
+                            "A peninsula—land bordered by water on three sides while staying joined to the mainland by a neck.",
+                            "An archipelago—a chain of separate offshore islands scattered across a wide stretch of open ocean.",
+                            "A strait—a narrow navigable channel of seawater connecting two much larger ocean basins together."
+                        ],
+                        correctAnswer: "A peninsula—land bordered by water on three sides while staying joined to the mainland by a neck.",
+                        hint: "Compare it with an island: water hugs almost all of its shoreline, except for the land neck anchoring it to the mainland.",
+                        successMsg: "Well done! Peninsulas are 'almost islands'—surrounded by water on three sides while remaining connected to the mainland."
+                    },
+                    {
+                        conceptId: 17,
+                        instruction: "Snowmelt from Mount Ruapehu feeds the Waikato Awa as it winds hundreds of kilometres to the Tasman Sea. What drives every river's journey?",
+                        visualEmoji: "🛶",
+                        options: [
+                            "Gravity pulls freshwater downhill from high headwaters through a catchment basin toward lower seas.",
+                            "Ocean tides pump salty seawater uphill from the coast into inland mountain springs each afternoon.",
+                            "Prevailing coastal winds shove standing pond water across flat valleys until channels cut deeper."
+                        ],
+                        correctAnswer: "Gravity pulls freshwater downhill from high headwaters through a catchment basin toward lower seas.",
+                        hint: "Trace water from the highest mountain ridge to the lowest shoreline—what constant force always pulls water downward?",
+                        successMsg: "Ka pai! Gravity guides freshwater downhill from high sources through tributaries and catchments all the way to the sea."
+                    },
+                    {
+                        conceptId: 18,
+                        instruction: "Lake Taupō fills an enormous ancient volcanic basin in the central North Island. How does a lake differ geographically from a coastal bay?",
+                        visualEmoji: "🦢",
+                        options: [
+                            "A lake is an inland body of standing water enclosed by land, separate from direct ocean tides.",
+                            "A lake never has rivers flowing in or out, whereas every coastal bay is fed purely by glaciers.",
+                            "Lakes are shallow seasonal rainwater puddles that evaporate completely during every dry summer."
+                        ],
+                        correctAnswer: "A lake is an inland body of standing water enclosed by land, separate from direct ocean tides.",
+                        hint: "Compare the rim around an inland lake with a harbour bay—does ocean tide sweep straight into an enclosed inland basin?",
+                        successMsg: "Spot on! Lakes occupy inland basins enclosed by land—often shaped by volcanic calderas, glaciers, or tectonic rifts."
+                    },
+                    {
+                        conceptId: 19,
+                        instruction: "At Huka Falls, rushing river water plunges suddenly over a steep rocky ledge into a foaming turquoise pool. What natural process creates waterfalls?",
+                        visualEmoji: "💦",
+                        options: [
+                            "Flowing water erodes softer rock faster beneath a tougher rock ledge, carving a steep vertical drop.",
+                            "Cold alpine air freezes the middle of a river into an ice wall forcing water straight over the top.",
+                            "Underground geysers launch boiling river water skyward before gravity drops it back into the river."
+                        ],
+                        correctAnswer: "Flowing water erodes softer rock faster beneath a tougher rock ledge, carving a steep vertical drop.",
+                        hint: "Imagine rushing water crossing hard durable rock onto much softer rock below—which layer wears away quicker over time?",
+                        successMsg: "Excellent! Differential erosion between hard and soft rock layers undercuts ledges where rivers plunge into dramatic waterfalls."
+                    },
+                    {
+                        conceptId: 20,
+                        instruction: "Monitoring a beach after winter gales, Junior Kaitiaki see eroded sand cliffs that slowly rebuild in summer swells. Why are coastlines always dynamic?",
+                        visualEmoji: "🐚",
+                        options: [
+                            "Waves, tides, currents, and wind continuously erode, transport, and deposit sediment along the shore.",
+                            "Coastlines shift only during rare volcanic eruptions and stay completely frozen between eras.",
+                            "Coastal sand dunes are artificial concrete walls built by councils to keep ocean fish out of bays."
+                        ],
+                        correctAnswer: "Waves, tides, currents, and wind continuously erode, transport, and deposit sediment along the shore.",
+                        hint: "Watch the surf line on any sandy beach—energy from waves and wind constantly shifts sand grains offshore or piles them back.",
+                        successMsg: "Ka pai! The coast is an active boundary zone where marine energy and protective dune plants continually reshape the shoreline."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                stage: "Sprout • Global Biomes",
+                title: "5. Sprout: Biomes & Climate Zones",
+                icon: "🌴",
+                subject: "Deserts, Rainforests, Tundra & Savannas",
+                characterId: "svg-kea",
+                questions: [
+                    {
+                        conceptId: 21,
+                        instruction: "Fiordland's mossy forests support vastly different plants and birds than Australia's dry red centre. What defines a major global biome across Earth?",
+                        visualEmoji: "🌿",
+                        options: [
+                            "A vast ecological region shaped by shared climate, rainfall, soils, and adapted living communities.",
+                            "A small fenced wildlife sanctuary designed by humans to house rare animals from many continents.",
+                            "Any geographic territory sharing the exact same national government border and official currency."
+                        ],
+                        correctAnswer: "A vast ecological region shaped by shared climate, rainfall, soils, and adapted living communities.",
+                        hint: "Notice what decides whether lush forest or hardy scrub grows naturally—temperature, moisture, and soils work together.",
+                        successMsg: "Brilliant! Biomes are Earth's major ecological communities, defined by how climate and soils shape life across vast regions."
+                    },
+                    {
+                        conceptId: 22,
+                        instruction: "Both the scorching Sahara and freezing inland Antarctica are classified as deserts by geographers. What single climate factor strictly defines a desert?",
+                        visualEmoji: "🌵",
+                        options: [
+                            "Extremely low annual precipitation, leaving very little available liquid water for plant growth.",
+                            "Daytime air temperatures staying hotter than forty degrees Celsius every single month of the year.",
+                            "Endless rolling dunes of fine golden quartz sand containing zero gravel, bedrock, or rocky hills."
+                        ],
+                        correctAnswer: "Extremely low annual precipitation, leaving very little available liquid water for plant growth.",
+                        hint: "Remember Antarctica—it is bitterly cold, yet it still counts as a desert. What resource is scarce in both places?",
+                        successMsg: "Spot on! Aridity—not heat or sand—defines a desert, which is why both hot sand plains and dry polar ice sheets qualify."
+                    },
+                    {
+                        conceptId: 23,
+                        instruction: "In tropical jungles and Aotearoa's West Coast ngahere, towering trees shelter ferns, mosses, and native kererū. Why do rainforests hold immense biodiversity?",
+                        visualEmoji: "🦜",
+                        options: [
+                            "Abundant rainfall and layered forest canopies build diverse micro-habitats rich in food and shelter.",
+                            "Rainforest soils stay bone dry underground, forcing every forest species to live high in treetops.",
+                            "Rainforests never experience storms or fallen trees, so habitats stay completely identical forever."
+                        ],
+                        correctAnswer: "Abundant rainfall and layered forest canopies build diverse micro-habitats rich in food and shelter.",
+                        hint: "Look vertically from the damp mossy floor up to the sunlit crown—abundant moisture builds multiple storeys of habitat.",
+                        successMsg: "Ka pai! High rainfall and multi-layered canopies sustain complex food webs, making rainforests extraordinary biodiversity hubs."
+                    },
+                    {
+                        conceptId: 24,
+                        instruction: "Exploring the treeless Arctic tundra near Earth's northern rim, scientists dig into soil frozen solid all summer. What prevents tall forests there?",
+                        visualEmoji: "🐻‍❄️",
+                        options: [
+                            "Brief cold summers, fierce winds, and frozen permafrost subsoil stopping deep roots from anchoring.",
+                            "Heavy tropical downpours washing tree seeds straight into the ocean before they can sprout roots.",
+                            "Intense year-round overhead heat scorching tree bark and drying out every leaf within single days."
+                        ],
+                        correctAnswer: "Brief cold summers, fierce winds, and frozen permafrost subsoil stopping deep roots from anchoring.",
+                        hint: "Think about what tall trees require below ground—can deep roots push down through rock-hard permanently frozen earth?",
+                        successMsg: "Well reasoned! Permafrost and brief growing seasons limit tundra flora to low hardy mosses, lichens, and dwarf shrubs."
+                    },
+                    {
+                        conceptId: 25,
+                        instruction: "Across East Africa's warm plains, tall golden grasses and scattered acacia trees support migrating herds. What seasonal climate pattern shapes a savanna?",
+                        visualEmoji: "🦁",
+                        options: [
+                            "Warm year-round temperatures alternating between distinct rainy seasons and prolonged dry seasons.",
+                            "Freezing winter blizzards followed by cool misty summers with constant gentle drizzle every week.",
+                            "Identical heavy afternoon downpours falling steadily across all twelve months without any dry spell."
+                        ],
+                        correctAnswer: "Warm year-round temperatures alternating between distinct rainy seasons and prolonged dry seasons.",
+                        hint: "Too dry for unbroken jungle, yet too wet for barren desert—which seasonal rhythm favours wide grasslands and migrating herds?",
+                        successMsg: "Spot on! Alternating wet and dry seasons allow drought-tolerant grasses and scattered trees to dominate tropical savannas."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                stage: "Sprout • Earth Zones & Places",
+                title: "6. Sprout: Zones, Resources & Settlements",
+                icon: "☀️",
+                subject: "Equator, Poles, Rural & Urban",
+                characterId: "svg-whio",
+                questions: [
+                    {
+                        conceptId: 26,
+                        instruction: "Cities like Singapore near the Equator stay warm all year, while southern Aotearoa cools sharply in winter. Why is the Equator consistently warm?",
+                        visualEmoji: "☀️",
+                        options: [
+                            "Sunlight strikes the Equator directly overhead, concentrating solar energy on a smaller area all year.",
+                            "The Equator sits thousands of kilometres closer to the Sun's core than every other part of Earth.",
+                            "Active underwater volcanoes line the entire Equator and warm the air directly from the sea floor."
+                        ],
+                        correctAnswer: "Sunlight strikes the Equator directly overhead, concentrating solar energy on a smaller area all year.",
+                        hint: "Shine a torch straight down onto paper versus at a low slant—when is the light brightest and most concentrated?",
+                        successMsg: "Ka pai! Direct overhead solar angles deliver intense, steady heat along the Equator, driving warm tropical climates."
+                    },
+                    {
+                        conceptId: 27,
+                        instruction: "At Earth's North and South Poles, vast ice sheets endure even during twenty-four-hour polar summer daylight. Why do polar zones stay Earth's coldest?",
+                        visualEmoji: "🧊",
+                        options: [
+                            "Slanted sunlight spreads thinly over wide areas while bright ice reflects much solar heat to space.",
+                            "Thick ozone clouds permanently block every single sunbeam from reaching Arctic or Antarctic surfaces.",
+                            "Earth's rapid spinning motion flings all warm air away from both Poles straight out into deep space."
+                        ],
+                        correctAnswer: "Slanted sunlight spreads thinly over wide areas while bright ice reflects much solar heat to space.",
+                        hint: "Combine two mechanisms: low-angle beams spread energy thinly, and bright white snow acts like a mirror reflecting heat.",
+                        successMsg: "Excellent! Low-angle sunlight and high ice reflection (albedo) keep Earth's polar regions locked in freezing temperatures."
+                    },
+                    {
+                        conceptId: 28,
+                        instruction: "Practising Kaitiakitanga, communities care for freshwater, timber, fertile soil, and wind energy carefully. What makes these gifts natural resources from Papatūānuku?",
+                        visualEmoji: "🍎",
+                        options: [
+                            "Materials and energy supplied naturally by Earth's systems that people rely on for daily survival.",
+                            "Manufactured electronics and synthetic plastics built inside factories and shipped to city stores.",
+                            "Only buried fossil fuels like coal and oil, because renewable water and wind never count as resources."
+                        ],
+                        correctAnswer: "Materials and energy supplied naturally by Earth's systems that people rely on for daily survival.",
+                        hint: "Ask whether Earth's natural planetary processes created the resource or whether humans assembled it in a factory.",
+                        successMsg: "Ka pai! Natural resources—both renewable and finite—come from Papatūānuku and require wise stewardship for future generations."
+                    },
+                    {
+                        conceptId: 29,
+                        instruction: "Surveying a Southland valley of wide sheep farms, shelterbelts, and small townships spaced far apart, how do geographers classify rural areas?",
+                        visualEmoji: "🚜",
+                        options: [
+                            "Low-density countryside landscapes focused on primary uses like agriculture, forestry, and open land.",
+                            "Uninhabited wilderness reserves where zero people live and no roads, fences, or power lines exist.",
+                            "Crowded suburban shopping districts located right alongside a major international passenger airport."
+                        ],
+                        correctAnswer: "Low-density countryside landscapes focused on primary uses like agriculture, forestry, and open land.",
+                        hint: "Contrast rural districts with dense cities—notice the spacing between homes and how the surrounding land is primarily used.",
+                        successMsg: "Well done! Rural environments have lower population density and form the backbone of primary food, fibre, and conservation land."
+                    },
+                    {
+                        conceptId: 30,
+                        instruction: "Mapping Auckland or Wellington reveals closely packed homes, multi-storey offices, bus corridors, and busy ports. What defines an urban environment?",
+                        visualEmoji: "🏙️",
+                        options: [
+                            "A densely populated town or city built around concentrated housing, transit, services, and commerce.",
+                            "Any scenic rocky coastline featuring a historic lighthouse and a walking trail for weekend visitors.",
+                            "A large rural farm equipped with modern tractors, irrigation pivots, and satellite soil monitors."
+                        ],
+                        correctAnswer: "A densely populated town or city built around concentrated housing, transit, services, and commerce.",
+                        hint: "Look at how closely people live together and how much engineered infrastructure—transit, schools, and utilities—fills the space.",
+                        successMsg: "Spot on! Urban environments concentrate people, jobs, and infrastructure, requiring smart planning to stay liveable and green."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                stage: "Stem • Systems & Boundaries",
+                title: "7. Stem: Physical, Human & Grids",
+                icon: "🌐",
+                subject: "Branches, Borders & Map Grids",
+                characterId: "svg-tui",
+                questions: [
+                    {
+                        conceptId: 31,
+                        instruction: "A field team measures retreating glacier ice, prevailing westerly winds, and volcanic soils in Te Waipounamu. Which branch of geography is this?",
+                        visualEmoji: "🌋",
+                        options: [
+                            "Physical geography—studying Earth's natural landforms, weather systems, water cycles, and ecosystems.",
+                            "Human geography—analysing local voting patterns, export tariffs, and neighbourhood languages spoken.",
+                            "Cartographic history—collecting antique brass ship compasses and faded hand-painted sea charts."
+                        ],
+                        correctAnswer: "Physical geography—studying Earth's natural landforms, weather systems, water cycles, and ecosystems.",
+                        hint: "Notice that glaciers, winds, and volcanic soils operate through natural planetary systems rather than human institutions.",
+                        successMsg: "Ka pai! Physical geography investigates the natural systems of land, air, water, and life that continually shape our planet."
+                    },
+                    {
+                        conceptId: 32,
+                        instruction: "Another team investigates why historic towns grew around sheltered harbours and how new cycleways reshape daily commuting. Which geography branch is this?",
+                        visualEmoji: "🏘️",
+                        options: [
+                            "Human geography—examining how communities organise settlements, cultures, economies, and movement.",
+                            "Physical geography—measuring granite rock hardness and gravel flow inside alpine river gorges.",
+                            "Meteorology—forecasting tomorrow's barometric air pressure and offshore coastal wave swell height."
+                        ],
+                        correctAnswer: "Human geography—examining how communities organise settlements, cultures, economies, and movement.",
+                        hint: "Focus on who makes the choices in this scenario—people deciding where to settle, trade, and travel across space.",
+                        successMsg: "Great work! Human geography explores how people shape places and how space influences culture, transport, and economies."
+                    },
+                    {
+                        conceptId: 33,
+                        instruction: "On a world political map, crisp coloured lines divide neighbouring nations with distinct parliaments, laws, and currencies. What are political borders?",
+                        visualEmoji: "🚧",
+                        options: [
+                            "Agreed legal boundaries defining where one nation's governing authority ends and another begins.",
+                            "Continuous stone walls built around every single country so astronauts spot them clearly from space.",
+                            "Natural climate lines showing where warm summer weather stops and alpine winter snow starts falling."
+                        ],
+                        correctAnswer: "Agreed legal boundaries defining where one nation's governing authority ends and another begins.",
+                        hint: "Many country borders cannot be seen on the ground without a road sign—they exist through treaties, agreements, and law.",
+                        successMsg: "Spot on! Political borders are human agreements marking territorial sovereignty, governance, and administrative responsibility."
+                    },
+                    {
+                        conceptId: 34,
+                        instruction: "Tracing the border between Argentina and Chile, you notice it zigzags tightly along the crest of the Andes. What is a natural border?",
+                        visualEmoji: "🏞️",
+                        options: [
+                            "A territorial boundary following a prominent physical landform, like a mountain ridge or wide river.",
+                            "A perfectly straight geometric line drawn across a map along latitude using a surveyor's ruler.",
+                            "A seasonal wildlife corridor shifting locations every few months whenever migrating herds move on."
+                        ],
+                        correctAnswer: "A territorial boundary following a prominent physical landform, like a mountain ridge or wide river.",
+                        hint: "Contrast a straight ruler line across flat desert with a winding boundary hugging a towering ridge or major river channel.",
+                        successMsg: "Ka pai! Mountain ranges, rivers, and oceans frequently serve as clear natural borders separating historic territories."
+                    },
+                    {
+                        conceptId: 35,
+                        instruction: "A tramper injures an ankle deep in a forest park and radios grid square 'E4' to Search and Rescue. Why are map grids vital?",
+                        visualEmoji: "🕸️",
+                        options: [
+                            "They split a vast map into labelled squares so anyone can pinpoint an exact location rapidly.",
+                            "They chart buried underground power cables running directly beneath every backcountry walking track.",
+                            "They measure how many kilometres a rescue helicopter can travel before running low on fuel."
+                        ],
+                        correctAnswer: "They split a vast map into labelled squares so anyone can pinpoint an exact location rapidly.",
+                        hint: "Just like locating a square on a chessboard, intersecting lettered columns and numbered rows narrow a huge map to one box.",
+                        successMsg: "Well done! Grid systems turn vast maps into precise searchable coordinates—critical for fieldwork and emergency rescue."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                stage: "Stem • Coordinates & Demographics",
+                title: "8. Stem: Coordinates, GPS & Population",
+                icon: "🛰️",
+                subject: "Latitude, Longitude, GPS & Census",
+                characterId: "svg-ruru",
+                questions: [
+                    {
+                        conceptId: 36,
+                        instruction: "Your atlas lists Wellington near 41°S of the Equator and Tokyo near 35°N. Which horizontal global grid lines measure distance north or south?",
+                        visualEmoji: "🪜",
+                        options: [
+                            "Lines of latitude, circling Earth horizontally like ladder rungs north and south of the Equator.",
+                            "Lines of longitude, arching vertically from the North Pole straight down to the South Pole.",
+                            "Contour lines, linking ground points that share identical mountain elevation above sea level."
+                        ],
+                        correctAnswer: "Lines of latitude, circling Earth horizontally like ladder rungs north and south of the Equator.",
+                        hint: "Remember 'lat is flat'—which horizontal rings stack parallel to the Equator to tell how far North or South you sit?",
+                        successMsg: "Ka pai! Latitude parallels measure angular distance North or South of the Equator and strongly influence regional climate."
+                    },
+                    {
+                        conceptId: 37,
+                        instruction: "Aotearoa greets sunrise nearly twelve hours ahead of London along 174°E. Which vertical pole-to-pole grid lines measure distance east or west?",
+                        visualEmoji: "📏",
+                        options: [
+                            "Lines of longitude, running pole to pole to measure position East or West of the Prime Meridian.",
+                            "Lines of latitude, looping horizontally around Earth's waist to separate tropical and icy climates.",
+                            "Weather isobars, connecting climate stations that record identical atmospheric air pressure readings."
+                        ],
+                        correctAnswer: "Lines of longitude, running pole to pole to measure position East or West of the Prime Meridian.",
+                        hint: "Picture the long vertical arcs stretching from North Pole to South Pole—they also anchor Earth's twenty-four time zones.",
+                        successMsg: "Excellent! Longitude meridians measure East–West position from the Prime Meridian and structure global time zones."
+                    },
+                    {
+                        conceptId: 38,
+                        instruction: "Marine scientists log a whale pod exactly where 41°S latitude crosses 174°E longitude in Cook Strait. What do intersecting global coordinates provide?",
+                        visualEmoji: "❌",
+                        options: [
+                            "A unique global address pinpointing one exact spot anywhere on Earth, even out in open ocean.",
+                            "A rough street estimate that functions only inside cities where numbered houses and signs exist.",
+                            "An acoustic reading of seabed depth beneath the vessel rather than its surface map position."
+                        ],
+                        correctAnswer: "A unique global address pinpointing one exact spot anywhere on Earth, even out in open ocean.",
+                        hint: "One line of latitude loops all around the planet; crossing it with one line of longitude narrows it to a single exact point.",
+                        successMsg: "Spot on! Crossing latitude and longitude coordinates create a universal address system across land, sea, and sky."
+                    },
+                    {
+                        conceptId: 39,
+                        instruction: "Your offline trail handheld shows your exact blue dot along a remote alpine ridge with zero cell coverage. How does GPS locate you?",
+                        visualEmoji: "🛰️",
+                        options: [
+                            "It measures timed radio signals from multiple orbiting satellites to compute your exact position.",
+                            "It taps into underground fibre-optic cables buried beneath national park tramping tracks.",
+                            "It requests live overhead photographs from passing airliners and beams them onto your screen."
+                        ],
+                        correctAnswer: "It measures timed radio signals from multiple orbiting satellites to compute your exact position.",
+                        hint: "GPS works in mid-ocean and remote alpine parks because its receivers listen directly to satellites orbiting high in space.",
+                        successMsg: "Ka pai! GPS receivers use precise timing signals from four or more satellites (trilateration) to compute your exact location."
+                    },
+                    {
+                        conceptId: 40,
+                        instruction: "Every five years, Aotearoa's census counts over five million residents across towns and regions. Why do geographers and councils measure population carefully?",
+                        visualEmoji: "👨‍👩‍👧‍👦",
+                        options: [
+                            "Knowing resident totals and density guides fair planning for schools, hospitals, water, and transit.",
+                            "Census figures exist solely to pick which stadium town hosts international rugby tournaments next.",
+                            "Population surveys count how many mature native pine trees grow inside regional forest reserves."
+                        ],
+                        correctAnswer: "Knowing resident totals and density guides fair planning for schools, hospitals, water, and transit.",
+                        hint: "If a suburb doubles in residents over ten years, what public services must councils expand to serve whānau well?",
+                        successMsg: "Well reasoned! Population counts and density patterns help communities plan fair, sustainable housing, transport, and public services."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                stage: "Stem • Movement & Interdependence",
+                title: "9. Stem: Migration, Heritage & Trade",
+                icon: "🚢",
+                subject: "Migration, Landmarks, Trade & Catchments",
+                characterId: "svg-takahe",
+                questions: [
+                    {
+                        conceptId: 41,
+                        instruction: "Each spring, Kuaka fly non-stop from Alaska to Aotearoa estuaries, while whānau relocate between cities for study or work. What is migration?",
+                        visualEmoji: "🧳",
+                        options: [
+                            "Movement of people or wildlife between regions—seasonally or permanently—for food, safety, or opportunity.",
+                            "A brief afternoon shopping visit to a neighbouring suburb before driving straight back home that night.",
+                            "The slow geological drift of continental tectonic plates shifting a few centimetres every single year."
+                        ],
+                        correctAnswer: "Movement of people or wildlife between regions—seasonally or permanently—for food, safety, or opportunity.",
+                        hint: "Geographers study 'push' and 'pull' factors—such as winter food shortages or new jobs—that motivate moving to another region.",
+                        successMsg: "Ka pai! Both wildlife and human migration reflect how living communities respond to seasons, safety, resources, and opportunity."
+                    },
+                    {
+                        conceptId: 42,
+                        instruction: "Voyagers and locals alike recognise Aoraki on the skyline and respect historic Wāhi Tapu along the coast. What vital role do landmarks serve?",
+                        visualEmoji: "🌉",
+                        options: [
+                            "Distinctive natural or human features anchoring spatial orientation and carrying deep cultural identity.",
+                            "Temporary orange plastic road cones placed beside highway repairs for a single rainy weekend.",
+                            "Invisible radio satellite rings orbiting hundreds of kilometres above Earth's upper atmosphere."
+                        ],
+                        correctAnswer: "Distinctive natural or human features anchoring spatial orientation and carrying deep cultural identity.",
+                        hint: "Consider both wayfinding and cultural meaning—landmarks help navigators know where they are and honour the stories of a place.",
+                        successMsg: "Spot on! Landmarks—both natural maunga and cultural heritage sites—connect physical navigation with community identity."
+                    },
+                    {
+                        conceptId: 43,
+                        instruction: "Alpine lodges in Queenstown use steep roofs and thick insulation, while tropical Pacific homes use shaded breezy decks. Which geographic concept appears here?",
+                        visualEmoji: "🧥",
+                        options: [
+                            "Human adaptation—tailoring architecture, clothing, and daily life to thrive within local climates.",
+                            "Climate engineering—redirecting global winds so every country shares identical mild temperatures.",
+                            "Urban sprawl—replacing coastal farms worldwide with identical sealed glass skyscraper blocks."
+                        ],
+                        correctAnswer: "Human adaptation—tailoring architecture, clothing, and daily life to thrive within local climates.",
+                        hint: "Ask why an alpine roof slopes steeply so snow slides off while a tropical home maximises airflow—designs fit local climate.",
+                        successMsg: "Brilliant! Human communities adapt buildings, food systems, and clothing thoughtfully to thrive across diverse climates."
+                    },
+                    {
+                        conceptId: 44,
+                        instruction: "Container ships carry Aotearoa kiwifruit and wool from Tauranga across Te Moana-nui-a-Kiwa to Asian and European ports. Why do trade routes matter?",
+                        visualEmoji: "🚢",
+                        options: [
+                            "Established sea, air, and land corridors link regions to exchange goods they cannot produce locally.",
+                            "Cargo vessels must follow painted yellow stripes floating on seawater or their compasses stop working.",
+                            "Global trade corridors ship holiday souvenirs only and never carry food, medicine, or steel supplies."
+                        ],
+                        correctAnswer: "Established sea, air, and land corridors link regions to exchange goods they cannot produce locally.",
+                        hint: "No single nation grows every crop or mines every mineral it needs—how do maritime corridors connect producers and consumers?",
+                        successMsg: "Ka pai! Global trade routes link regional strengths together, making geography essential to understanding everyday supply chains."
+                    },
+                    {
+                        conceptId: 45,
+                        instruction: "Stormwater drains in an inland town wash litter and oil into an awa flowing straight to coastal kelp beds. What does Ki uta ki tai teach?",
+                        visualEmoji: "🐬",
+                        options: [
+                            "Catchments link peaks, rivers, towns, and oceans into one system—inland actions affect marine life.",
+                            "Freshwater rivers completely dissolve and remove all plastics before reaching any coastal estuary.",
+                            "Inland neighbourhoods and offshore marine reserves operate as separate worlds with zero water link."
+                        ],
+                        correctAnswer: "Catchments link peaks, rivers, towns, and oceans into one system—inland actions affect marine life.",
+                        hint: "Follow rain from an inland street gutter into a stream and out to the harbour—where does anything swept along end up?",
+                        successMsg: "Well done! Ki uta ki tai—from the mountains to the sea—reminds us that protecting local waterways protects the entire ocean."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                stage: "Bloom • Applied Kaitiaki Leadership",
+                title: "10. Bloom: Navigator & Kaitiaki",
+                icon: "👑",
+                subject: "Fieldwork, Map Literacy & Stewardship",
+                characterId: "svg-piwakawaka",
+                questions: [
+                    {
+                        conceptId: 46,
+                        instruction: "You are designing an orientation map of your school and neighbourhood for new students. Which combination makes your cartographic map genuinely usable?",
+                        visualEmoji: "🗺️",
+                        options: [
+                            "Recognisable landmarks, a north arrow, a clear legend, and consistent relative scale for wayfinding.",
+                            "Decorative sketches of drifting clouds and birds without labels, compass bearings, or path links.",
+                            "Long written paragraphs listing classroom timetables without any spatial sketch of gates or halls."
+                        ],
+                        correctAnswer: "Recognisable landmarks, a north arrow, a clear legend, and consistent relative scale for wayfinding.",
+                        hint: "Recall the core essentials every trustworthy map combines—orientation, symbol decoding, familiar anchors, and proportional layout.",
+                        successMsg: "Ka pai! Combining orientation, scale, symbols, and familiar landmarks turns any sketch into a genuinely useful geographic tool."
+                    },
+                    {
+                        conceptId: 47,
+                        instruction: "As a Junior Kaitiaki planning fieldwork in a threatened temperate rainforest biome, which evidence best guides your conservation plan for that catchment?",
+                        visualEmoji: "🐸",
+                        options: [
+                            "Mapping stream health, native canopy cover, predator tracks, and foot-traffic impacts across zones.",
+                            "Counting solely how many colourful brochures visitors pick up at the highway tourist centre desk.",
+                            "Logging one single afternoon air temperature without checking water quality, trees, or native wildlife."
+                        ],
+                        correctAnswer: "Mapping stream health, native canopy cover, predator tracks, and foot-traffic impacts across zones.",
+                        hint: "Strong environmental fieldwork connects physical habitat measurements with human impacts rather than relying on one isolated clue.",
+                        successMsg: "Excellent leadership! Multi-layered field evidence lets guardians spot ecological threats early and design targeted conservation actions."
+                    },
+                    {
+                        conceptId: 48,
+                        instruction: "Before a class trip, you combine a topographic map, a satellite photo, and a local bus map of one valley. Why layer multiple maps?",
+                        visualEmoji: "📖",
+                        options: [
+                            "Each map adds a distinct layer—slopes, real land cover, or transit—building one richer spatial view.",
+                            "Modern maps are mostly inaccurate alone, so geographers average three wrong sheets to guess truth.",
+                            "Satellite imagery cannot reveal coastlines or rivers, so bus timetables are needed to locate oceans."
+                        ],
+                        correctAnswer: "Each map adds a distinct layer—slopes, real land cover, or transit—building one richer spatial view.",
+                        hint: "Notice each map's strength: one shows terrain steepness, one shows real trees and roofs, and one shows public transport links.",
+                        successMsg: "Spot on! Layering spatial data—just like Geographic Information Systems (GIS)—reveals patterns no single map displays alone."
+                    },
+                    {
+                        conceptId: 49,
+                        instruction: "A council weighs draining a coastal wetland for a shortcut road against keeping it for flood control and habitat. What guides Kaitiakitanga?",
+                        visualEmoji: "💚",
+                        options: [
+                            "Balancing community needs with long-term ecosystem health so natural systems and people both thrive.",
+                            "Always approving the cheapest concrete shortcut regardless of downstream flood risks or habitat loss.",
+                            "Forbidding local communities from ever studying, visiting, or restoring natural coastal landscapes."
+                        ],
+                        correctAnswer: "Balancing community needs with long-term ecosystem health so natural systems and people both thrive.",
+                        hint: "Wetlands act like natural sponges during storms and nurseries for birds—how does wise stewardship weigh lasting resilience?",
+                        successMsg: "Ka pai! Kaitiakitanga guides geographic decisions by valuing healthy ecosystems, natural flood resilience, and intergenerational care."
+                    },
+                    {
+                        conceptId: 50,
+                        instruction: "Completing all fifty geographic missions—from compass bearings and biomes to coordinates and catchments—how does thinking like a geographer empower you?",
+                        visualEmoji: "🧭",
+                        options: [
+                            "It equips you to read spatial evidence, see global links, and care wisely for your place and planet.",
+                            "It means reciting every capital city alphabetically without ever asking why environments change.",
+                            "It helps ocean cargo captains cross seas yet holds no practical value inside everyday communities."
+                        ],
+                        correctAnswer: "It equips you to read spatial evidence, see global links, and care wisely for your place and planet.",
+                        hint: "Look beyond memorising lists—geography links maps, nature, and communities so you can make informed choices wherever you live.",
+                        successMsg: "Tino Pai Rawa Atu! You think like a true geographer and Junior Kaitiaki—curious, spatially skilled, and deeply connected to our world."
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================================================
+         * 6. SAFE DOM HELPERS, CONFETTI & HUB / LEVEL RENDERING (ZERO DYNAMIC INNERHTML)
+         * ========================================================================= */
+        function mountSvgTemplate(targetEl, templateId, customSvgClass = null) {
+            if (!targetEl) return;
+            targetEl.textContent = '';
+            const tpl = document.getElementById(templateId);
+            if (!tpl || !tpl.content) return;
+            const clone = tpl.content.cloneNode(true);
+            if (customSvgClass) {
+                const svgEl = clone.querySelector('svg');
+                if (svgEl) svgEl.setAttribute('class', customSvgClass);
+            }
+            targetEl.appendChild(clone);
+        }
+
+        function burstPounamuConfetti(x, y) {
+            const symbols = ['🌿', '🧭', '🗺️', '⛰️', '🌊', '⭐', '🌍'];
+            for (let i = 0; i < 24; i++) {
+                const particle = document.createElement('div');
+                particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-3xl sm:text-4xl drop-shadow-md';
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 80 + Math.random() * 155;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+
+                document.body.appendChild(particle);
+                scheduleSafeTimer(() => particle.remove(), 920);
+            }
+        }
+
+        function updateHubProgressBadge() {
+            const badge = document.getElementById('hub-progress-badge');
+            if (!badge) return;
+            badge.textContent = `${GameState.masteredConcepts.size}/50 Concepts • ${GameState.completedLevels.size}/${levelsData.length} Expeditions`;
+        }
+
+        function renderHub() {
+            updateHubProgressBadge();
+            const container = document.getElementById('map-nodes');
+            if (!container) return;
+            container.textContent = '';
+
+            levelsData.forEach((level) => {
+                const isLocked = !GameState.qaUnlockedAll && level.id > GameState.unlockedLevel;
+                const masteredInLevel = level.questions.filter((q) => GameState.masteredConcepts.has(q.conceptId)).length;
+                const isMastered = masteredInLevel === level.questions.length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `game-btn p-4 sm:p-5 rounded-3xl border-4 border-white text-left flex items-center gap-3.5 sm:gap-5 w-full ${
+                    isLocked
+                        ? 'bg-slate-200/90 level-locked text-slate-400'
+                        : 'bg-[#fdfcf7]/95 hover:bg-emerald-50 shadow-lg'
+                }`;
+
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'text-4xl sm:text-5xl drop-shadow-md shrink-0';
+                iconDiv.textContent = isLocked ? '🔒' : level.icon;
+
+                const bodyDiv = document.createElement('div');
+                bodyDiv.className = 'flex-1 min-w-0';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'flex items-center justify-between gap-2';
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'text-base sm:text-2xl text-slate-800 truncate serif-heading';
+                titleDiv.textContent = level.title;
+                titleRow.appendChild(titleDiv);
+
+                if (!isLocked) {
+                    const pill = document.createElement('span');
+                    pill.className = isMastered
+                        ? 'shrink-0 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] sm:text-xs font-extrabold'
+                        : 'shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] sm:text-xs font-extrabold';
+                    pill.textContent = isMastered ? '5/5 Mastered' : `${masteredInLevel}/5 Missions`;
+                    titleRow.appendChild(pill);
+                }
+
+                const subDiv = document.createElement('div');
+                subDiv.className = `text-xs sm:text-sm font-bold uppercase tracking-wider mt-1 truncate ${isLocked ? 'text-slate-400' : 'text-emerald-700'}`;
+                subDiv.textContent = isLocked ? 'Locked Expedition' : level.subject;
+
+                bodyDiv.appendChild(titleRow);
+                bodyDiv.appendChild(subDiv);
+
+                btn.appendChild(iconDiv);
+                btn.appendChild(bodyDiv);
+
+                if (!isLocked) {
+                    btn.addEventListener('click', () => loadLevel(level));
+                }
+                container.appendChild(btn);
+            });
+        }
+        window.renderHub = renderHub;
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Strict mastery-driven star lighting (0/5 empty on uncompleted chapter; lights immediately on mastery)
+        function renderLevelStars(level) {
+            const progressContainer = document.getElementById('level-progress');
+            if (!progressContainer || !level) return;
+            progressContainer.textContent = '';
+
+            level.questions.forEach((q) => {
+                const mastered = GameState.masteredConcepts.has(q.conceptId);
+                const star = document.createElement('span');
+                star.textContent = '⭐';
+                star.className = `text-xs sm:text-xl drop-shadow-sm ${mastered ? 'star-filled text-amber-400' : 'star-empty text-slate-300'}`;
+                progressContainer.appendChild(star);
+            });
+        }
+
+        function hideFeedbackBanner() {
+            const banner = document.getElementById('feedback-banner');
+            const actionRow = document.getElementById('feedback-action-row');
+            if (banner) banner.classList.add('hidden');
+            if (actionRow) actionRow.classList.add('hidden');
+            GameState.activeFeedbackText = '';
+        }
+
+        function showFeedbackBanner(type, text, level = null) {
+            const banner = document.getElementById('feedback-banner');
+            const iconEl = document.getElementById('feedback-icon');
+            const labelEl = document.getElementById('feedback-label');
+            const textEl = document.getElementById('feedback-text');
+            const actionRow = document.getElementById('feedback-action-row');
+            const nextBtnLabel = document.getElementById('btn-next-brief-label');
+            if (!banner || !iconEl || !labelEl || !textEl) return;
+
+            GameState.activeFeedbackText = text;
+            banner.classList.remove(
+                'hidden',
+                'bg-amber-50', 'border-amber-400', 'text-amber-950',
+                'bg-emerald-50', 'border-emerald-500', 'text-emerald-950'
+            );
+
+            if (type === 'clue') {
+                banner.classList.add('bg-amber-50', 'border-amber-400', 'text-amber-950');
+                iconEl.textContent = '🧭';
+                labelEl.textContent = 'Diagnostic Field Clue';
+                labelEl.className = 'font-extrabold uppercase text-xs sm:text-sm tracking-wider mb-0.5 text-amber-800';
+                textEl.textContent = text;
+                if (actionRow) actionRow.classList.add('hidden');
+            } else {
+                banner.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950');
+                iconEl.textContent = '🌿';
+                labelEl.textContent = 'Schema Takeaway • Mastered';
+                labelEl.className = 'font-extrabold uppercase text-xs sm:text-sm tracking-wider mb-0.5 text-emerald-800';
+                textEl.textContent = text;
+                if (actionRow && nextBtnLabel && level) {
+                    const isFinalBrief = GameState.currentQuestionIndex >= level.questions.length - 1;
+                    nextBtnLabel.textContent = isFinalBrief ? 'Complete Expedition' : 'Next Mission';
+                    actionRow.classList.remove('hidden');
+                }
+            }
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.isTransitioning = false;
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            hideFeedbackBanner();
+            renderLevelStars(level);
+
+            document.getElementById('level-stage-badge').textContent = `${level.stage} • Concept #${currentQ.conceptId} (${GameState.currentQuestionIndex + 1}/${level.questions.length})`;
+            document.getElementById('level-instruction').textContent = currentQ.instruction;
+
+            const visualBox = document.getElementById('level-visual');
+            visualBox.textContent = '';
+            const emojiDiv = document.createElement('div');
+            emojiDiv.className = 'visual-emoji';
+            emojiDiv.textContent = currentQ.visualEmoji;
+            visualBox.appendChild(emojiDiv);
+
+            const charContainer = document.getElementById('level-character');
+            mountSvgTemplate(charContainer, level.characterId);
+            charContainer.className = 'mb-2 sm:mb-3 z-10 transform scale-90 sm:scale-100 origin-bottom filter drop-shadow-2xl animate-float';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.textContent = '';
+
+            // Uniform Fisher-Yates shuffle eliminates Option A position bias
+            const shuffledOptions = shuffleArray(currentQ.options);
+
+            // Pounamu-harmonized pastel cards
+            const colors = [
+                'bg-emerald-50 border-emerald-300 text-emerald-950',
+                'bg-teal-50 border-teal-300 text-teal-950',
+                'bg-amber-50 border-amber-300 text-amber-950'
+            ];
+
+            shuffledOptions.forEach((opt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 sm:gap-3 w-full';
+
+                const baseClass = `option-answer-btn game-btn ${colors[idx % colors.length]} hover:brightness-95 font-bold text-sm sm:text-lg md:text-xl py-3.5 px-4 sm:py-5 sm:px-7 rounded-3xl border-4 flex-1 h-auto min-h-[78px] sm:min-h-[90px] whitespace-normal break-words leading-snug flex items-center justify-center text-center shadow-lg relative overflow-hidden`;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = baseClass;
+                btn.dataset.baseClass = baseClass;
+                btn.dataset.cooldown = 'false';
+
+                const span = document.createElement('span');
+                span.className = 'relative z-10';
+                span.textContent = opt;
+                btn.appendChild(span);
+
+                btn.addEventListener('click', () => checkAnswer(opt, level, btn));
+
+                const ttsOptionBtn = document.createElement('button');
+                ttsOptionBtn.type = 'button';
+                ttsOptionBtn.dataset.silentClick = 'true';
+                ttsOptionBtn.className = 'tts-option-btn game-btn bg-emerald-50 hover:bg-emerald-200 border-emerald-300 text-emerald-900 rounded-3xl border-4 px-3 sm:px-5 flex items-center justify-center text-xl sm:text-2xl shadow-lg shrink-0';
+                ttsOptionBtn.title = 'Listen to this choice / Stop narration';
+                ttsOptionBtn.setAttribute('aria-label', `Listen to option: ${opt}`);
+                ttsOptionBtn.textContent = '🔊';
+                ttsOptionBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (GameState.isTransitioning) return;
+                    SpeechEngine.toggleSpeak(opt, btn);
+                });
+
+                row.appendChild(btn);
+                row.appendChild(ttsOptionBtn);
+                optionsContainer.appendChild(row);
+            });
+
+            const playarea = document.getElementById('level-playarea');
+            if (playarea) playarea.scrollTop = 0;
+
+            // Read scenario aloud automatically on load with amber halo
+            SpeechEngine.speak(currentQ.instruction, document.getElementById('instruction-box'));
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.isTransitioning || GameState.hasMasteredCurrentQuestion) return;
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allAnswerBtns = document.getElementById('level-options').querySelectorAll('.option-answer-btn');
+
+            if (selected === currentQ.correctAnswer) {
+                GameState.hasMasteredCurrentQuestion = true;
+                GameState.masteredConcepts.add(currentQ.conceptId);
+                SoundManager.playSuccess();
+                allAnswerBtns.forEach((b) => { b.disabled = true; });
+
+                // Light up the mastered star immediately
+                renderLevelStars(level);
+                updateHubProgressBadge();
+
+                btnElement.dataset.cooldown = 'false';
+                btnElement.className = 'option-answer-btn game-btn bg-emerald-700 border-emerald-800 text-white font-extrabold text-sm sm:text-lg md:text-xl py-3.5 px-4 sm:py-5 sm:px-7 rounded-3xl border-4 flex-1 scale-[1.01] h-auto min-h-[78px] sm:min-h-[90px] whitespace-normal break-words leading-snug flex items-center justify-center text-center z-10 transition-transform duration-300 shadow-2xl';
+
+                const rect = btnElement.getBoundingClientRect();
+                burstPounamuConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float', 'error-shake');
+                charEl.classList.add('animate-bounce-fast');
+
+                // Show germane Schema Takeaway with self-paced Next Mission button
+                showFeedbackBanner('success', currentQ.successMsg, level);
+                const playarea = document.getElementById('level-playarea');
+                if (playarea) playarea.scrollTo({ top: 0, behavior: 'smooth' });
+
+                SpeechEngine.speak(currentQ.successMsg, document.getElementById('feedback-banner'));
+            } else {
+                // Wrong choice: double-tap red-lockout immune + Diagnostic Field Clue
+                SoundManager.playError();
+
+                if (btnElement.dataset.cooldown !== 'true') {
+                    btnElement.dataset.cooldown = 'true';
+                    btnElement.className = 'option-answer-btn game-btn bg-rose-500 border-rose-600 text-white font-bold text-sm sm:text-lg md:text-xl py-3.5 px-4 sm:py-5 sm:px-7 rounded-3xl border-4 flex-1 h-auto min-h-[78px] sm:min-h-[90px] whitespace-normal break-words leading-snug flex items-center justify-center text-center shadow-lg';
+                    scheduleSafeTimer(() => {
+                        if (!GameState.hasMasteredCurrentQuestion && btnElement.isConnected) {
+                            btnElement.className = btnElement.dataset.baseClass;
+                        }
+                        btnElement.dataset.cooldown = 'false';
+                    }, 650);
+                }
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth;
+                charEl.classList.add('error-shake');
+                scheduleSafeTimer(() => {
+                    if (!GameState.hasMasteredCurrentQuestion && charEl.isConnected) {
+                        charEl.classList.remove('error-shake');
+                        charEl.classList.add('animate-float');
+                    }
+                }, 420);
+
+                showFeedbackBanner('clue', currentQ.hint);
+                SpeechEngine.speak(`Not quite. Field Clue: ${currentQ.hint}`, document.getElementById('feedback-banner'));
+            }
+        }
+
+        // Idempotent learner-paced advancement (guarded against double-clicks & rapid Enter)
+        function advanceToNextBrief() {
+            if (!GameState.hasMasteredCurrentQuestion || GameState.hasAdvancedCurrentQuestion || GameState.isTransitioning) return;
+            const level = GameState.currentLevelObj;
+            if (!level || GameState.currentScreen !== 'level') return;
+
+            GameState.hasAdvancedCurrentQuestion = true;
+            GameState.isTransitioning = true;
+            SpeechEngine.stop();
+
+            if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                const loader = document.getElementById('loading-overlay');
+                if (loader) {
+                    loader.classList.remove('hidden');
+                    loader.classList.add('flex', 'pointer-events-auto');
+                    scheduleSafeTimer(() => loader.classList.remove('opacity-0'), 10);
+                }
+
+                scheduleSafeTimer(() => {
+                    if (GameState.currentScreen !== 'level') return;
+                    GameState.currentQuestionIndex++;
+                    loadLevel(level, true);
+                    hideLoadingOverlayImmediate();
+                }, 420);
+            } else {
+                // Expedition Complete
+                GameState.completedLevels.add(level.id);
+                if (GameState.unlockedLevel === level.id && level.id < levelsData.length) {
+                    GameState.unlockedLevel++;
+                    GameState.savedProgressLevel = Math.max(GameState.savedProgressLevel, GameState.unlockedLevel);
+                }
+                updateHubProgressBadge();
+                GameState.isTransitioning = false;
+
+                if (level.id === levelsData.length) {
+                    mountSvgTemplate(document.getElementById('finale-kakapo'), 'svg-kakapo');
+                    const modal = document.getElementById('modal-finale');
+                    modal.classList.remove('hidden');
+                    scheduleSafeTimer(() => document.getElementById('finale-box').classList.remove('scale-90'), 10);
+                    SpeechEngine.speak("Tino Pai Rawa Atu! You mastered all fifty concepts in Kākāpō's Advanced Geography Journey!");
+                } else {
+                    const modal = document.getElementById('modal-success');
+                    modal.classList.remove('hidden');
+                    scheduleSafeTimer(() => document.getElementById('success-box').classList.remove('scale-90'), 10);
+                    SpeechEngine.speak("Ka pai, Junior Kaitiaki! Expedition complete.");
+                }
+            }
+        }
+
+        function returnToHub() {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+            hideFeedbackBanner();
+
+            GameState.currentScreen = 'hub';
+            GameState.isTransitioning = false;
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+
+            document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+            document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+            renderHub();
+        }
+
+        function closeAllModals() {
+            SpeechEngine.stop();
+            [
+                ['modal-educator', 'educator-box'],
+                ['modal-success', 'success-box'],
+                ['modal-finale', 'finale-box']
+            ].forEach(([modalId, boxId]) => {
+                const modal = document.getElementById(modalId);
+                const box = document.getElementById(boxId);
+                if (modal && !modal.classList.contains('hidden')) {
+                    if (box) box.classList.add('scale-90');
+                    scheduleSafeTimer(() => modal.classList.add('hidden'), 180);
+                }
+            });
+        }
+
+        function restartJourneyAndResetQa() {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+            closeAllModals();
+
+            GameState.unlockedLevel = 1;
+            GameState.savedProgressLevel = 1;
+            GameState.qaUnlockedAll = false;
+            GameState.completedLevels.clear();
+            GameState.masteredConcepts.clear();
+            GameState.currentLevelObj = null;
+            GameState.currentQuestionIndex = 0;
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            GameState.isTransitioning = false;
+
+            const qaIcon = document.getElementById('qa-unlock-icon');
+            const qaLabel = document.getElementById('qa-unlock-label');
+            if (qaIcon) qaIcon.textContent = '🔓';
+            if (qaLabel) qaLabel.textContent = 'QA Unlock All: OFF';
+
+            if (GameState.currentScreen === 'level') {
+                returnToHub();
+            } else {
+                renderHub();
+            }
+        }
+
+        /* =========================================================================
+         * 7. SINGLE-BOUND EVENT LISTENERS & INITIALIZATION
+         * ========================================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Mount flagship Kākāpō SVG on Hub header
+            mountSvgTemplate(
+                document.getElementById('hub-kakapo-badge'),
+                'svg-kakapo',
+                'w-16 h-16 sm:w-20 sm:h-20 drop-shadow-lg'
+            );
+
+            // Permanently unblocked Back to Atlas control
+            document.getElementById('btn-back')?.addEventListener('click', returnToHub);
+
+            // Self-paced Next Mission / Complete Expedition button
+            document.getElementById('btn-next-brief')?.addEventListener('click', advanceToNextBrief);
+
+            // Level Success & Finale Modal Controls
+            document.getElementById('btn-next')?.addEventListener('click', () => {
+                closeAllModals();
+                scheduleSafeTimer(returnToHub, 190);
+            });
+
+            document.getElementById('btn-restart')?.addEventListener('click', restartJourneyAndResetQa);
+            document.getElementById('btn-reset-hub')?.addEventListener('click', restartJourneyAndResetQa);
+
+            // QA Unlock All Toggle (Preserves savedProgressLevel when turned back OFF)
+            document.getElementById('btn-qa-unlock')?.addEventListener('click', () => {
+                if (!GameState.qaUnlockedAll) {
+                    GameState.savedProgressLevel = GameState.unlockedLevel;
+                    GameState.qaUnlockedAll = true;
+                } else {
+                    GameState.qaUnlockedAll = false;
+                    GameState.unlockedLevel = GameState.savedProgressLevel;
+                }
+                document.getElementById('qa-unlock-icon').textContent = GameState.qaUnlockedAll ? '🔓' : '🔓';
+                document.getElementById('qa-unlock-label').textContent = GameState.qaUnlockedAll ? 'QA Unlock All: ON' : 'QA Unlock All: OFF';
+                renderHub();
+            });
+
+            // Decoupled Audio Controls (SFX & Ambient Music)
+            document.getElementById('btn-sfx')?.addEventListener('click', () => SoundManager.toggleSfx());
+            document.getElementById('btn-music')?.addEventListener('click', () => SoundManager.toggleMusic());
+
+            // Unified Top-Bar Read Aloud Toggle
+            document.getElementById('btn-speech')?.addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') {
+                    const hubEl = document.getElementById('hub-instruction');
+                    SpeechEngine.toggleSpeak(hubEl.textContent, document.getElementById('btn-speech'));
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const currentQ = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(currentQ.instruction, document.getElementById('instruction-box'));
+                }
+            });
+
+            // Speech Pacing Toggle (0.96× Normal / 0.84× Steady / 1.08× Brisk)
+            document.getElementById('btn-speed')?.addEventListener('click', () => {
+                const mode = SpeechPacing.cycle();
+                document.getElementById('speed-icon').textContent = mode.icon;
+                document.getElementById('speed-label').textContent = mode.label;
+                document.getElementById('speed-short').textContent = mode.shortLabel;
+                document.getElementById('btn-speed').title = mode.title;
+
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') {
+                    SpeechEngine.speak(document.getElementById('hub-instruction').textContent, document.getElementById('btn-speed'));
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const currentQ = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.speak(currentQ.instruction, document.getElementById('instruction-box'));
+                }
+            });
+
+            // Accessible Prompt Box Click + Keyboard Enter/Space Narration Toggle
+            const instructionBox = document.getElementById('instruction-box');
+            const togglePromptNarration = () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const currentQ = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(currentQ.instruction, instructionBox);
+                }
+            };
+            instructionBox?.addEventListener('click', togglePromptNarration);
+            instructionBox?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    togglePromptNarration();
+                }
+            });
+
+            // Feedback Banner Listen Replay Toggle
+            document.getElementById('btn-listen-feedback')?.addEventListener('click', () => {
+                if (!GameState.activeFeedbackText) return;
+                SpeechEngine.toggleSpeak(GameState.activeFeedbackText, document.getElementById('feedback-banner'));
+            });
+
+            // Educator Notes Modal Open / Close (Speech Halts Automatically on Both)
+            document.getElementById('btn-educator')?.addEventListener('click', () => {
+                SpeechEngine.stop();
+                SpeechEngine.loadVoices();
+                const modal = document.getElementById('modal-educator');
+                modal.classList.remove('hidden');
+                scheduleSafeTimer(() => document.getElementById('educator-box').classList.remove('scale-90'), 10);
+            });
+
+            document.getElementById('btn-close-educator')?.addEventListener('click', closeAllModals);
+
+            document.getElementById('educator-voice-select')?.addEventListener('change', (e) => {
+                SpeechEngine.userSelectedVoiceURI = e.target.value;
+                SpeechEngine.loadVoices();
+            });
+
+            // Geography Test Read-Aloud Sample
+            document.getElementById('btn-test-voice')?.addEventListener('click', () => {
+                const sample = "Kia ora, Junior Kaitiaki! Welcome to Kākāpō's Advanced Geography Journey for NZC Levels 3–4 across Aotearoa and Te Waipounamu, exploring native kererū, 41°S coordinates, whānau, Kaitiakitanga, and Ki uta ki tai.";
+                SpeechEngine.toggleSpeak(sample, document.getElementById('btn-test-voice'));
+            });
+
+            // Global Keyboard Shortcuts: Escape closes modals; Enter advances mastered brief
+            document.addEventListener('keydown', (e) => {
+                const educatorOpen = !document.getElementById('modal-educator')?.classList.contains('hidden');
+                const successOpen = !document.getElementById('modal-success')?.classList.contains('hidden');
+                const finaleOpen = !document.getElementById('modal-finale')?.classList.contains('hidden');
+
+                if (e.key === 'Escape' && (educatorOpen || successOpen || finaleOpen)) {
+                    e.preventDefault();
+                    closeAllModals();
+                    return;
+                }
+
+                if (e.key === 'Enter' && !educatorOpen && !successOpen && !finaleOpen) {
+                    const activeEl = document.activeElement;
+                    if (activeEl && activeEl.id === 'instruction-box') return;
+                    if (GameState.currentScreen === 'level' && GameState.hasMasteredCurrentQuestion && !GameState.hasAdvancedCurrentQuestion && !GameState.isTransitioning) {
+                        e.preventDefault();
+                        advanceToNextBrief();
+                    }
+                }
+            });
+
+            // Silent-Click Aware UI Click Chime Listener
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('.game-btn');
+                if (btn && btn.dataset.silentClick !== 'true') {
+                    SoundManager.playClick();
+                }
+            });
+
+            SpeechEngine.loadVoices();
+            renderHub();
+        });
+    </script>
+</body>
+</html>
